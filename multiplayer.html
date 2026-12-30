@@ -142,6 +142,21 @@ function msg(t){$('message').textContent=t||'';$('roomMessage').textContent=t||'
 function ack(ev,d){return new Promise(resolve=>socket.emit(ev,d,r=>resolve(r||{ok:false,error:'No response'})))}
 function fillTeams(el,val=''){el.innerHTML='<option value="">Choose a team</option>'+TEAMS.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');el.value=val}
 fillTeams($('homeTeam'));fillTeams($('team'));$('playerName').value=localStorage.taPlayerName||'';$('homeTeam').value=localStorage.taTeam||'';
+if(urlRoom){
+  $('home').querySelector('h1').textContent='Join Auction Room';
+  $('inviteNote').classList.remove('hidden');
+  $('createOptions').classList.add('hidden');
+  $('joinBox').classList.add('hidden');
+  $('inviteJoinBox').classList.remove('hidden');
+  $('joinInvite').textContent='JOIN THIS ROOM →';
+  if(localStorage.taPlayerName&&localStorage.taTeam){
+    $('message').textContent='Invite detected. Rejoining with your saved player details…';
+    const tryAutoJoin=()=>{if(socket.connected)joinRoom(urlRoom);};
+    if(socket.connected)setTimeout(tryAutoJoin,0);else socket.once('connect',tryAutoJoin);
+  }else{
+    $('message').textContent='Enter your name and choose an available team, then tap JOIN THIS ROOM.';
+  }
+}
 function renderRecentRooms(){const list=JSON.parse(localStorage.taRoomHistory||'[]');$('recentRooms').classList.toggle('hidden',!list.length);$('recentRoomList').innerHTML=list.map(x=>'<div class="playerrow"><span><b>'+esc(x.code)+'</b><div class="muted">'+esc(x.name||'Test Auction Room')+' · '+esc(x.team||'Team not saved')+'</div></span><button class="secondary" data-rejoin="'+esc(x.code)+'">Rejoin</button></div>').join('');document.querySelectorAll('[data-rejoin]').forEach(b=>b.onclick=()=>{const x=list.find(y=>y.code===b.dataset.rejoin);if(x){$('playerName').value=x.playerName||localStorage.taPlayerName||'';$('homeTeam').value=x.team||'';joinRoom(x.code,x)}})}
 function enter(r){playerId=r.playerId;roomCode=r.code;hasEnteredRoom=true;joiningInvite=false;viewingLobby=false;localStorage.taPlayerId=playerId;localStorage.taRoomCode=roomCode;let h=JSON.parse(localStorage.taRoomHistory||'[]').filter(x=>x.code!==roomCode);h.unshift({code:roomCode,name:r.room?.name||'Test Cricket Auction Room',team:localStorage.taTeam||'',playerName:localStorage.taPlayerName||'Player',playerId,at:Date.now()});localStorage.taRoomHistory=JSON.stringify(h.slice(0,8));renderRecentRooms();$('home').classList.add('hidden');$('room').classList.remove('hidden');render(r.room);history.replaceState({},'',location.pathname+'?room='+roomCode)}
 socket.on('room:update',render);socket.on('room:kicked',()=>{alert('Host removed you from the room.');localStorage.removeItem('taPlayerId');localStorage.removeItem('taRoomCode');location.href=location.pathname});
