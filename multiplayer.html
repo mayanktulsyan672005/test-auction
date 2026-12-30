@@ -61,7 +61,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 $('copyInvite').onclick=async()=>{const link=location.origin+location.pathname+'?room='+roomCode;try{await navigator.clipboard.writeText(link);msg('Invite link copied! WhatsApp par share kar do.')}catch{prompt('Copy this invite link:',link)}};
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);msg('Room code copied!')}catch{prompt('Copy room code:',roomCode)}};
 $('aiTeams').onchange=async()=>{const r=await ack('host:settings',{aiTeams:$('aiTeams').value==='true'});if(!r.ok)msg(r.error)};
-$('saveTeam').onclick=async()=>{const r=await ack('player:team',$('team').value);if(!r.ok)msg(r.error);else{localStorage.taTeam=$('team').value;msg('Team updated. Please mark ready again.')}};
+async function updateMyTeam(){if(!room||room.status!=='lobby'){msg('Auction start hone ke baad team change nahi ho sakti.');return}const selected=$('team').value;if(!selected)return msg('Please select a team.');const r=await ack('player:team',selected);if(!r.ok)msg(r.error);else{localStorage.taTeam=selected;msg('Team updated successfully. Please mark ready again.')}}$('saveTeam').onclick=updateMyTeam;$('team').onchange=updateMyTeam;
 $('ready').onclick=async()=>{const me=room?.players.find(p=>p.id===playerId);const r=await ack('player:ready',!me?.ready);if(!r.ok)msg(r.error)};
 $('start').onclick=async()=>{const r=await ack('host:start');if(!r.ok)msg(r.error);else msg('Room marked as auction started. Live bidding integration is not yet connected.')};
 $('end').onclick=async()=>{if(confirm('End this room?')){const r=await ack('host:end');if(!r.ok)msg(r.error)}};
