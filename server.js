@@ -71,17 +71,17 @@ io.on('connection',s=>{
   if(target){target.emit('room:kicked',{code:r.code});target.leave(r.code);target.data.roomCode=null;}
   p.connected=false;p.socketId=null;r.players.delete(id);r.kickedPlayers.set(id,p);publish(r);ack({ok:true});
  });
- s.on('host:start',(ack=()=>{})=>{
+ s.on('host:start',(data,ack)=>{if(typeof data==='function'){ack=data;data={}}if(typeof ack!=='function')ack=()=>{};
   const r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});
   if(r.status!=='lobby')return ack({ok:false,error:'Room is not in lobby'});
   if([...r.players.values()].some(p=>p.connected&&(!p.ready||!validTeam(p.team))))return ack({ok:false,error:'Everyone connected must select a unique team and be ready'});
   r.status='auction';publish(r);io.to(r.code).emit('auction:begin',{code:r.code,aiTeams:r.aiTeams});ack({ok:true});
  });
- s.on('host:pause',(paused,ack=()=>{})=>{
+ s.on('host:pause',(paused,ack)=>{if(typeof paused==='function'){ack=paused;paused=false}if(typeof ack!=='function')ack=()=>{};
   const r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});
   io.to(r.code).emit('auction:pause',!!paused);ack({ok:true});
  });
- s.on('host:end',(ack=()=>{})=>{
+ s.on('host:end',(data,ack)=>{if(typeof data==='function'){ack=data;data={}}if(typeof ack!=='function')ack=()=>{};
   const r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});
   r.status='ended';publish(r);io.to(r.code).emit('auction:ended');ack({ok:true});
  });
