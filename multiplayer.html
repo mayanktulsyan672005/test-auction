@@ -139,9 +139,9 @@ input,select,textarea{font-size:16px;}
 
 /* Team purse cards are shown once, inside the Players tab */
 .mp-auction-grid{grid-template-columns:minmax(0,1fr)!important}
-</style></head>
+.mode-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap}@media(max-width:650px){.bar-right{gap:6px}.mode-link{padding:7px 9px;font-size:11px}}</style></head>
 <body><div class="wrap">
-<header class="bar"><div><div class="logo">🏏 TEST <b>AUCTION</b></div><div class="tag">MULTIPLAYER ROOM · LIVE TEST CRICKET AUCTION</div></div><div class="bar-right"><span class="chip">MAX 10 HUMAN PLAYERS</span><span class="chip">500 PLAYER POOL</span><button type="button" class="secondary" id="soundToggle">🔊 SOUND ON</button></div></header>
+<header class="bar"><div><div class="logo">🏏 TEST <b>AUCTION</b></div><div class="tag">MULTIPLAYER ROOM · LIVE TEST CRICKET AUCTION</div></div><div class="bar-right"><span class="chip">MULTIPLAYER</span><a class="secondary mode-link" href="/">↔ MODES</a><a class="secondary mode-link" href="/ai">🤖 PLAY VS AI</a><button type="button" class="secondary" id="soundToggle">🔊 SOUND ON</button></div></header>
 <section id="home" class="panel setup">
 <h1>Create or Join Room</h1><div class="muted">Play the same premium auction interface with friends in real time.</div>
 <div class="mp-field"><label>Your name</label><input id="playerName" maxlength="24" placeholder="Enter your name"></div>
