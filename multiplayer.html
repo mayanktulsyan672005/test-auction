@@ -98,6 +98,44 @@ input,select,textarea{font-size:16px;}
 .host-settings-grid .setting-item{min-width:190px;justify-content:space-between}
 .host-settings-grid .setting-item select{min-width:95px}
 .settings-note{flex-basis:100%;margin-top:4px}
+
+/* Compact live auction player card */
+.auction-stage{
+  min-height:0!important;
+  height:auto!important;
+  min-height:205px!important;
+  grid-template-columns:128px minmax(0,1fr)!important;
+  gap:16px!important;
+  padding:18px!important;
+  border-radius:17px!important;
+}
+.auction-stage:before{top:10px!important;right:12px!important;padding:4px 8px!important;font-size:8px!important;letter-spacing:2px!important}
+.auction-stage:after{font-size:145px!important;right:10px!important;bottom:-48px!important}
+.auction-stage .avatar{
+  width:116px!important;
+  height:126px!important;
+  font-size:52px!important;
+  border-radius:15px!important;
+}
+.auction-stage .player-info{min-width:0!important;padding-right:95px!important}
+.auction-stage .eyebrow{font-size:9px!important;letter-spacing:2px!important}
+.auction-stage .pname{font-size:clamp(18px,2.2vw,23px)!important;line-height:1.08!important;margin:4px 0!important}
+.auction-stage .pmeta{font-size:12px!important}
+.auction-stage .price{font-size:29px!important;margin:8px 0 0!important}
+.auction-stage .base{font-size:10px!important}
+@media(max-width:850px){
+  .auction-stage{grid-template-columns:104px minmax(0,1fr)!important;min-height:170px!important;padding:14px!important;gap:12px!important}
+  .auction-stage .avatar{width:96px!important;height:104px!important;font-size:44px!important}
+  .auction-stage .player-info{padding-right:70px!important}
+  .auction-stage .price{font-size:25px!important}
+}
+@media(max-width:520px){
+  .auction-stage{grid-template-columns:1fr!important;min-height:0!important;padding:13px!important;gap:8px!important}
+  .auction-stage .avatar{width:100%!important;height:74px!important;font-size:38px!important}
+  .auction-stage .player-info{padding:0 0 5px!important}
+  .auction-stage .pname{font-size:19px!important}
+  .auction-stage .price{font-size:25px!important}
+}
 </style></head>
 <body><div class="wrap">
 <header class="bar"><div><div class="logo">🏏 TEST <b>AUCTION</b></div><div class="tag">MULTIPLAYER ROOM · LIVE TEST CRICKET AUCTION</div></div><div class="bar-right"><span class="chip">MAX 10 HUMAN PLAYERS</span><span class="chip">500 PLAYER POOL</span></div></header>
