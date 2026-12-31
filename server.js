@@ -1,15 +1,60 @@
-const express=require('express'),http=require('http'),path=require('path'),{Server}=require('socket.io'),crypto=require('crypto');
+const express=require('express'),http=require('http'),path=require('path'),{Server}=require('socket.io'),crypto=require('crypto'),{Pool}=require('pg');
 const app=express(),server=http.createServer(app),io=new Server(server,{cors:{origin:true,credentials:true}}),rooms=new Map();
+const dbPool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:10000,idleTimeoutMillis:30000}):null;
+const persistQueues=new Map();
 const TEAMS=['Chennai Super Kings','Mumbai Indians','Royal Challengers Bengaluru','Kolkata Knight Riders','Sunrisers Hyderabad','Rajasthan Royals','Delhi Capitals','Punjab Kings','Gujarat Titans','Lucknow Super Giants'];
 const validTeam=t=>TEAMS.includes(String(t||'')),teamTaken=(r,t,x)=>[...r.players.values()].some(p=>p.id!==x&&p.team===t);
 app.get('/',(_q,res)=>res.sendFile(path.join(__dirname,'multiplayer.html')));app.use(express.static(__dirname));app.get('/health',(_q,s)=>s.json({ok:true,service:'test-auction-multiplayer',rooms:rooms.size}));
 const makeCode=()=>crypto.randomBytes(3).toString('hex').toUpperCase();
 const clean=r=>({code:r.code,name:r.name,hostId:r.hostId,hostConnected:!!r.hostSocket,maxPlayers:10,teams:TEAMS,aiTeams:r.aiTeams,status:r.status,players:[...r.players.values()].map(p=>({id:p.id,name:p.name,team:p.team,ready:p.ready,connected:p.connected,host:p.id===r.hostId})),auction:r.auction?publicAuction(r):null});
+function roomSnapshot(r){
+ const players=[...r.players.values()].map(p=>({id:p.id,name:p.name,team:p.team,ready:!!p.ready,passedLot:p.passedLot,connected:false,socketId:null}));
+ const kickedPlayers=[...r.kickedPlayers.values()].map(p=>({id:p.id,name:p.name,team:p.team,ready:!!p.ready,passedLot:p.passedLot,connected:false,socketId:null}));
+ const a=r.auction;
+ const auction=a?{status:a.status,pool:a.pool,idx:a.idx,current:a.current,high:a.high,highBid:a.highBid,timer:a.timer,deadline:a.deadline,pausedRemaining:a.pausedRemaining,teams:a.teams,feed:a.feed,lastResult:a.lastResult,waitingNext:!!a.waitingNext}:null;
+ return {code:r.code,name:r.name,hostId:r.hostId,aiTeams:r.aiTeams,status:r.status,players,kickedPlayers,auction};
+}
+function persistRoom(r){
+ if(!dbPool)return;
+ let snapshot;
+ try{snapshot=JSON.stringify(roomSnapshot(r));}catch(e){console.error('Room snapshot failed:',e.message);return;}
+ const previous=persistQueues.get(r.code)||Promise.resolve();
+ const next=previous.catch(()=>{}).then(()=>dbPool.query('INSERT INTO auction_rooms(code,state,updated_at) VALUES($1,$2::jsonb,NOW()) ON CONFLICT(code) DO UPDATE SET state=EXCLUDED.state,updated_at=NOW()',[r.code,snapshot])).catch(e=>console.error('Room persistence failed for '+r.code+':',e.message));
+ persistQueues.set(r.code,next);
+}
+async function restoreRooms(){
+ if(!dbPool)return;
+ await dbPool.query('CREATE TABLE IF NOT EXISTS auction_rooms(code TEXT PRIMARY KEY,state JSONB NOT NULL,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())');
+ const result=await dbPool.query('SELECT state FROM auction_rooms');
+ for(const row of result.rows){
+  const x=typeof row.state==='string'?JSON.parse(row.state):row.state;
+  if(!x?.code)continue;
+  const players=(x.players||[]).map(p=>[p.id,{...p,connected:false,socketId:null}]);
+  const kicked=(x.kickedPlayers||[]).map(p=>[p.id,{...p,connected:false,socketId:null}]);
+  const a=x.auction?{...x.auction,interval:null,nextTimeout:null}:null;
+  const r={code:x.code,name:x.name||'Test Cricket Auction Room',hostId:x.hostId,hostSocket:null,aiTeams:x.aiTeams!==false,status:x.status||'lobby',players:new Map(players),kickedPlayers:new Map(kicked),auction:a};
+  rooms.set(r.code,r);
+ }
+ for(const r of rooms.values())resumeAuction(r);
+ console.log('Restored '+rooms.size+' auction rooms from PostgreSQL');
+}
+function resumeAuction(r){
+ const a=r.auction;
+ if(!a||a.status!=='live'||r.status!=='auction')return;
+ if(a.current){
+  if(!Number.isFinite(a.deadline)||a.deadline<=Date.now()){finishLot(r);return;}
+  a.interval=setInterval(()=>tick(r),200);
+  if(r.aiTeams)setTimeout(()=>aiBid(r),900);
+ }else if(a.waitingNext){
+  a.nextTimeout=setTimeout(()=>{a.nextTimeout=null;if(a.status==='live'){a.waitingNext=false;nextLot(r);}},1700);
+ }else nextLot(r);
+}
+
 function publicAuction(r){let a=r.auction;return {status:a.status,lot:a.idx+1,total:a.pool.length,player:a.current,bid:a.highBid,nextBid:a.high?a.highBid+step(a.current||{},a.highBid):(a.current?.base||0),leader:a.high?{id:a.high.id,name:a.high.name,team:a.high.team}:null,seconds:a.status==='paused'?Math.max(0,Math.ceil((a.pausedRemaining||0)/1000)):Math.max(0,Math.ceil((a.deadline-Date.now())/1000)),timer:a.timer,teams:a.teams,feed:a.feed.slice(-30),remainingIds:a.pool.slice(a.idx).map(p=>p.id),lastResult:a.lastResult||null}}
-function publish(r){io.to(r.code).emit('room:update',clean(r));}
-function log(r,m){r.auction.feed.push(m);if(r.auction.feed.length>100)r.auction.feed.shift();io.to(r.code).emit('auction:state',publicAuction(r));}
+function publish(r){persistRoom(r);io.to(r.code).emit('room:update',clean(r));}
+function log(r,m){r.auction.feed.push(m);if(r.auction.feed.length>100)r.auction.feed.shift();persistRoom(r);io.to(r.code).emit('auction:state',publicAuction(r));}
 function stopTimer(a){if(a.interval)clearInterval(a.interval);a.interval=null;}
-function finishLot(r){let a=r.auction;if(!a||a.status!=='live'||!a.current)return;stopTimer(a);if(a.high){let t=a.teams.find(x=>x.id===a.high.id);if(t){t.purse-=a.highBid;t.squad.push({...a.current,price:a.highBid});a.lastResult={player:a.current,sold:true,team:t.team,amount:a.highBid};log(r,'SOLD: '+a.current.name+' → '+t.team+' for ₹'+a.highBid.toFixed(2)+' Cr');}}else{a.lastResult={player:a.current,sold:false,team:null,amount:0};log(r,a.current.name+' went UNSOLD');}a.idx++;a.current=null;a.high=null;a.highBid=0;a.waitingNext=true;a.nextTimeout=setTimeout(()=>{a.nextTimeout=null;if(a.status==='live'){a.waitingNext=false;nextLot(r);}},1700);}
+function finishLot(r){let a=r.auction;if(!a||a.status!=='live'||!a.current)return;stopTimer(a);if(a.high){let t=a.teams.find(x=>x.id===a.high.id);if(t){t.purse-=a.highBid;t.squad.push({...a.current,price:a.highBid});a.lastResult={player:a.current,sold:true,team:t.team,amount:a.highBid};log(r,'SOLD: '+a.current.name+' → '+t.team+' for ₹'+a.highBid.toFixed(2)+' Cr');}}else{a.lastResult={player:a.current,sold:false,team:null,amount:0};log(r,a.current.name+' went UNSOLD');}a.idx++;a.current=null;a.high=null;a.highBid=0;a.waitingNext=true;persistRoom(r);a.nextTimeout=setTimeout(()=>{a.nextTimeout=null;if(a.status==='live'){a.waitingNext=false;nextLot(r);}},1700);}
 function tick(r){let a=r.auction;if(!a||a.status!=='live')return;if(Date.now()>=a.deadline){finishLot(r);return;}io.to(r.code).emit('auction:tick',{seconds:Math.max(0,Math.ceil((a.deadline-Date.now())/1000))});}
 function shuffle(xs){let z=xs.slice();for(let i=z.length-1;i>0;i--){let j=crypto.randomInt(i+1);[z[i],z[j]]=[z[j],z[i]];}return z;}
 function nextLot(r){let a=r.auction;if(!a||a.status!=='live')return;a.lastResult=null;if(a.idx>=a.pool.length){a.status='complete';publish(r);io.to(r.code).emit('auction:complete');return;}a.current=a.pool[a.idx];a.high=null;a.highBid=a.current.base;a.deadline=Date.now()+a.timer*1000;log(r,'LOT '+(a.idx+1)+': '+a.current.name+' ('+a.current.role+', '+a.current.country+') · Base ₹'+a.current.base+' Cr');stopTimer(a);a.interval=setInterval(()=>tick(r),200);if(a.aiTeams)setTimeout(()=>aiBid(r),900);publish(r);}
@@ -26,10 +71,11 @@ s.on('host:settings',(d={},ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r|
 s.on('host:kick',(id,ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});let p=r.players.get(id);if(!p||id===r.hostId)return ack({ok:false,error:'Player unavailable'});let target=p.socketId&&io.sockets.sockets.get(p.socketId);if(target){target.emit('room:kicked');target.leave(r.code);target.data.roomCode=null;}p.connected=false;p.socketId=null;r.players.delete(id);r.kickedPlayers.set(id,p);publish(r);ack({ok:true});});
 s.on('host:start',(d={},ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});if(r.status!=='lobby')return ack({ok:false,error:'Not in lobby'});if([...r.players.values()].some(p=>p.connected&&(!p.ready||!validTeam(p.team))))return ack({ok:false,error:'Everyone connected must be ready'});let pool=Array.isArray(d.pool)?d.pool:[];if(pool.length<1)return ack({ok:false,error:'Player pool missing'});const purse=[75,100,150,200].includes(+d.purse)?+d.purse:100,squadSize=[15,18,25].includes(+d.squadSize)?+d.squadSize:25;const teams=[...r.players.values()].map((p,i)=>({id:p.id,team:p.team,purse:purse,limit:squadSize,squad:[],ai:false}));if(r.aiTeams){for(const team of TEAMS.filter(t=>!teams.some(x=>x.team===t)))teams.push({id:'AI-'+team,team,purse:purse,limit:squadSize,squad:[],ai:true});}r.auction={status:'live',pool:[...shuffle(pool.filter(p=>p.status==='Capped')),...shuffle(pool.filter(p=>p.status==='Uncapped'))],idx:0,current:null,high:null,highBid:0,timer:[5,10,15,20].includes(+d.timer)?+d.timer:10,deadline:0,teams,feed:[],interval:null};r.status='auction';publish(r);io.to(r.code).emit('auction:started');nextLot(r);ack({ok:true});});
 s.on('auction:bid',(d,ack=()=>{})=>{if(typeof d==='function')ack=d;let r=rooms.get(s.data.roomCode),a=r?.auction,p=r?.players.get(s.data.playerId);if(!a||a.status!=='live'||!a.current)return ack({ok:false,error:'Auction is not live'});let t=a.teams.find(x=>x.id===p?.id);if(!t)return ack({ok:false,error:'Your team is not in this auction'});if(p.passedLot===a.idx)return ack({ok:false,error:'You passed this lot and cannot bid again'});if(a.high?.id===t.id)return ack({ok:false,error:'Another team must outbid you first'});let amount=a.high?a.highBid+step(a.current,a.highBid):a.current.base;if(!canBuy(t,a.current)||t.purse<amount)return ack({ok:false,error:'Purse, squad limit or overseas limit reached'});a.high={id:t.id,name:t.team,team:t.team};a.highBid=amount;a.deadline=Date.now()+a.timer*1000;log(r,t.team+' bids ₹'+amount.toFixed(2)+' Cr for '+a.current.name);if(r.aiTeams)setTimeout(()=>aiBid(r),700);ack({ok:true});});
-s.on('auction:pass',(d,ack=()=>{})=>{if(typeof d==='function')ack=d;let r=rooms.get(s.data.roomCode),a=r?.auction;if(!a||a.status!=='live'||!a.current)return ack({ok:false,error:'Auction is not live'});let p=r.players.get(s.data.playerId);if(!p)return ack({ok:false,error:'Not in room'});p.passedLot=a.idx;ack({ok:true});});
+s.on('auction:pass',(d,ack=()=>{})=>{if(typeof d==='function')ack=d;let r=rooms.get(s.data.roomCode),a=r?.auction;if(!a||a.status!=='live'||!a.current)return ack({ok:false,error:'Auction is not live'});let p=r.players.get(s.data.playerId);if(!p)return ack({ok:false,error:'Not in room'});p.passedLot=a.idx;persistRoom(r);ack({ok:true});});
 s.on('host:timer',(v,ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});let n=+v;if(![5,10,15,20].includes(n))return ack({ok:false,error:'Invalid timer'});let a=r.auction;if(!a)return ack({ok:false,error:'No auction'});a.timer=n;if(a.status==='paused'&&a.current)a.pausedRemaining=n*1000;else a.deadline=Date.now()+n*1000;log(r,'Host changed timer to '+n+' seconds');ack({ok:true});});
 s.on('host:pause',(paused,ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});let a=r.auction;if(!a)return ack({ok:false,error:'No auction'});if(paused){a.pausedRemaining=a.current?Math.max(0,a.deadline-Date.now()):null;stopTimer(a);if(a.nextTimeout){clearTimeout(a.nextTimeout);a.nextTimeout=null;a.waitingNext=true;}a.status='paused';}else{a.status='live';if(a.current){a.deadline=Date.now()+(a.pausedRemaining??a.timer*1000);a.pausedRemaining=null;a.interval=setInterval(()=>tick(r),200);if(r.aiTeams)setTimeout(()=>aiBid(r),700);}else if(a.waitingNext){a.waitingNext=false;nextLot(r);}}publish(r);ack({ok:true});});
 s.on('host:end',(d,ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});r.status='ended';if(r.auction){r.auction.status='ended';stopTimer(r.auction);if(r.auction.nextTimeout)clearTimeout(r.auction.nextTimeout);}publish(r);io.to(r.code).emit('auction:ended');ack({ok:true});});
 s.on('disconnect',()=>leave(s));
 });
-server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Test Auction multiplayer listening'));
+async function start(){if(dbPool){await restoreRooms();}else console.warn('DATABASE_URL is not set; room persistence is disabled.');server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Test Auction multiplayer listening'));}
+start().catch(e=>{console.error('Database startup failed:',e);process.exit(1);});
