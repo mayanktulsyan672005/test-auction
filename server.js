@@ -77,5 +77,7 @@ s.on('host:pause',(paused,ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r||
 s.on('host:end',(d,ack=()=>{})=>{let r=rooms.get(s.data.roomCode);if(!r||r.hostId!==s.data.playerId)return ack({ok:false,error:'Host only'});r.status='ended';if(r.auction){r.auction.status='ended';stopTimer(r.auction);if(r.auction.nextTimeout)clearTimeout(r.auction.nextTimeout);}publish(r);io.to(r.code).emit('auction:ended');ack({ok:true});});
 s.on('disconnect',()=>leave(s));
 });
+async function shutdown(){console.log('Saving auction rooms before shutdown…');try{await Promise.all([...persistQueues.values()]);if(dbPool)await dbPool.end();}catch(e){console.error('Shutdown save failed:',e.message);}server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),5000).unref();}
+process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);
 async function start(){if(dbPool){await restoreRooms();}else console.warn('DATABASE_URL is not set; room persistence is disabled.');server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Test Auction multiplayer listening'));}
 start().catch(e=>{console.error('Database startup failed:',e);process.exit(1);});
