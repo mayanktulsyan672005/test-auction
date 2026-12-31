@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://test-auction-multiplayer-fix.onrender.com/sitemap.xml
