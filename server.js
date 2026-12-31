@@ -4,7 +4,7 @@ const dbPool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DAT
 const persistQueues=new Map();
 const TEAMS=['Chennai Super Kings','Mumbai Indians','Royal Challengers Bengaluru','Kolkata Knight Riders','Sunrisers Hyderabad','Rajasthan Royals','Delhi Capitals','Punjab Kings','Gujarat Titans','Lucknow Super Giants'];
 const validTeam=t=>TEAMS.includes(String(t||'')),teamTaken=(r,t,x)=>[...r.players.values()].some(p=>p.id!==x&&p.team===t);
-app.get('/',(_q,res)=>res.sendFile(path.join(__dirname,'multiplayer.html')));app.use(express.static(__dirname));app.get('/health',(_q,s)=>s.json({ok:true,service:'test-auction-multiplayer',rooms:rooms.size}));
+app.get('/',(_q,res)=>res.sendFile(path.join(__dirname,'multiplayer.html')));app.use(express.static(__dirname));app.get('/health',(_q,s)=>s.json({ok:true,service:'test-auction-multiplayer',rooms:rooms.size,persistence:dbPool?'postgres-configured':'disabled'}));
 const makeCode=()=>crypto.randomBytes(3).toString('hex').toUpperCase();
 const clean=r=>({code:r.code,name:r.name,hostId:r.hostId,hostConnected:!!r.hostSocket,maxPlayers:10,teams:TEAMS,aiTeams:r.aiTeams,status:r.status,players:[...r.players.values()].map(p=>({id:p.id,name:p.name,team:p.team,ready:p.ready,connected:p.connected,host:p.id===r.hostId})),auction:r.auction?publicAuction(r):null});
 function roomSnapshot(r){
