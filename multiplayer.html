@@ -214,4 +214,5 @@ $('backRoom').onclick=()=>$('auctionEnd').classList.add('hidden');$('leave').onc
 $('playerName').onchange=()=>localStorage.taPlayerName=$('playerName').value.trim();$('homeTeam').onchange=()=>localStorage.taTeam=$('homeTeam').value;
 socket.on('auction:state',a=>{if(room){room.auction=a;renderAuction(a)}});socket.on('auction:tick',x=>$('timerDisplay').textContent=x.seconds+'s');socket.on('auction:started',()=>{$('auction').classList.remove('hidden');$('lobbyPanel').classList.add('hidden')});socket.on('auction:complete',()=>{$('lotResult').classList.add('show');$('lotResult').textContent='AUCTION COMPLETE'});socket.on('auction:ended',()=>{$('auctionStatePill').textContent='ENDED';$('auctionEnd').classList.remove('hidden')});
 localStorage.removeItem('taRoomHistory');localStorage.removeItem('taCompletedAuctions');populateCountries();
-</script></body></html>
+</script><!-- Recent-room and completed-auction history UI/storage removed. -->
+</body></html>
