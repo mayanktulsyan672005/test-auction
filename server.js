@@ -11,7 +11,7 @@ app.get('/',(req,res)=>{
 app.get('/ai',(_q,res)=>res.sendFile(path.join(__dirname,'index.html')));
 app.get('/friends',(_q,res)=>res.sendFile(path.join(__dirname,'multiplayer.html')));
 app.get('/multiplayer',(req,res)=>res.redirect(302,'/friends'+(req.url.includes('?')?req.url.slice(req.url.indexOf('?')):'')));
-app.get('/robots.txt',(_req,res)=>res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: https://test-auction-multiplayer-fix.onrender.com/sitemap.xml\n'));
+app.get('/robots.txt',(_req,res)=>{res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate');res.set('Pragma','no-cache');res.set('Expires','0');res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: https://test-auction-multiplayer-fix.onrender.com/sitemap.xml\n');});
 app.get('/sitemap.xml',(_req,res)=>res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://test-auction-multiplayer-fix.onrender.com/</loc></url><url><loc>https://test-auction-multiplayer-fix.onrender.com/ai</loc></url><url><loc>https://test-auction-multiplayer-fix.onrender.com/friends</loc></url></urlset>'));
 app.use(express.static(__dirname));app.get('/health',(_q,s)=>s.json({ok:true,service:'test-auction-multiplayer',rooms:rooms.size,persistence:dbPool?'postgres-configured':'disabled'}));
 const makeCode=()=>crypto.randomBytes(3).toString('hex').toUpperCase();
