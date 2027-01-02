@@ -253,6 +253,7 @@ input,select,textarea{font-size:16px;}
 }
 
 .auction-dock{display:none!important}.auction-main-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}.auction-main-tabs .section-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:9px 6px;font-size:10px;letter-spacing:.8px}.auction-main-tabs .tab-symbol{font-size:17px;line-height:1}.auction-main-tabs .section-tab.active{border-color:#a97e2f;background:linear-gradient(135deg,#4a3717,#2b2111)}
+.player-stats-note{grid-column:1/-1;text-align:left;color:#8997a7;font-size:8px;line-height:1.3;padding-top:3px;letter-spacing:.2px}.player-stats-note.loading{color:#c4a76b}.player-stats-note.missing{color:#e0a86a}
 </style><style>/* Reference-inspired mobile live auction */
 .auction-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:8px 2px 12px}
 .lot-pill{font-size:10px;letter-spacing:1px;color:#aeb8c5;border:1px solid #273039;border-radius:20px;padding:7px 10px;background:#0a1014}
@@ -409,18 +410,80 @@ socket.on('room:update',render);socket.on('room:kicked',()=>{alert('Host removed
 socket.on('connect',async()=>{if(!hasEnteredRoom||joiningInvite&&urlRoom!==localStorage.taRoomCode)return;if(roomCode&&playerId){const name=localStorage.taPlayerName||'Player',team=localStorage.taTeam||'';if(team){const r=await ack('room:join',{code:roomCode,playerId,playerName:name,team});if(r.ok){$('home').classList.add('hidden');$('room').classList.remove('hidden');render(r.room)}}}});
 
 const auctionPhotoCache={};
+
+const careerStatsCache=new Map();
+function wikiNumber(v){
+ if(v===undefined||v===null)return null;
+ let x=String(v).replace(/<[^>]+>/g,'').replace(/,/g,'').trim();
+ const m=x.match(/-?\d+(?:\.\d+)?/);
+ return m?Number(m[0]):null;
+}
+function wikiInfoboxNumber(text,keys){
+ const wanted=keys.map(k=>k.toLowerCase().replace(/_/g,' ').replace(/\s+/g,' ').trim());
+ const lines=text.split(/\r?\n/);
+ for(const line of lines){
+  const m=line.match(/^\s*\|\s*([^=]+?)\s*=\s*(.*)$/);
+  if(!m)continue;
+  const key=m[1].toLowerCase().replace(/_/g,' ').replace(/\s+/g,' ').trim();
+  if(wanted.includes(key)){const n=wikiNumber(m[2]);if(n!==null)return n;}
+ }
+ return null;
+}
+async function loadWikipediaTestStats(player){
+ const name=String(player?.name||'').trim();
+ if(!name)return null;
+ if(player?.status==='Uncapped'&&String(player?.country||'').toLowerCase()==='india')return null;
+ if(careerStatsCache.has(name))return careerStatsCache.get(name);
+ const promise=(async()=>{
+  const url='https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&origin=*&titles='+encodeURIComponent(name.replace(/\s+/g,'_'));
+  const response=await fetch(url,{headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('Stats source unavailable');
+  const data=await response.json();
+  const text=data?.query?.pages?.[0]?.revisions?.[0]?.slots?.main?.content||'';
+  if(!text)return null;
+  const stats={
+   matches:wikiInfoboxNumber(text,['testmatches']),
+   runs:wikiInfoboxNumber(text,['testruns']),
+   battingAverage:wikiInfoboxNumber(text,['testbat avg','testbat_avg']),
+   hundreds:wikiInfoboxNumber(text,['test100s','testcenturies']),
+   fifties:wikiInfoboxNumber(text,['test50s']),
+   wickets:wikiInfoboxNumber(text,['testwickets']),
+   bowlingAverage:wikiInfoboxNumber(text,['testbowl avg','testbowl_avg']),
+   economy:wikiInfoboxNumber(text,['testbowl econ','testbowl_econ']),
+   fiveWickets:wikiInfoboxNumber(text,['testfivefor','test5wickets','test5w'])
+  };
+  return Object.values(stats).some(v=>v!==null)?{...stats,source:'TEST CAREER · WIKIPEDIA'}:null;
+ })().catch(()=>null);
+ careerStatsCache.set(name,promise);
+ return promise;
+}
+function renderCareerStats(player,stats){
+ const el=$('playerStats');if(!el)return;
+ const role=player?.role||'Batter',s=stats||{};let fields=[];
+ if(role==='Fast bowler'||role==='Spinner')fields=[['MATCHES',s.matches],['WICKETS',s.wickets],['ECONOMY',s.economy],['AVG',s.bowlingAverage]];
+ else if(role==='Wicketkeeper')fields=[['MATCHES',s.matches],['RUNS',s.runs],['AVG',s.battingAverage??s.average]];
+ else if(role==='All-rounder')fields=[['MATCHES',s.matches],['RUNS',s.runs],['WICKETS',s.wickets],['BOWL AVG',s.bowlingAverage]];
+ else fields=[['MATCHES',s.matches],['RUNS',s.runs],['100s',s.hundreds],['AVG',s.battingAverage??s.average]];
+ if(fields.some(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='')){
+  el.innerHTML=fields.map(x=>'<div class="player-stat"><b>'+(x[1]===undefined||x[1]===null?'—':String(x[1]))+'</b><span>'+x[0]+'</span></div>').join('')+'<div class="player-stats-note">'+(stats?.source||'CAREER STATS')+'</div>';
+ }else{
+  const ranji=player?.status==='Uncapped'&&String(player?.country||'').toLowerCase()==='india';
+  el.innerHTML='<div class="player-stats-note missing">'+(ranji?'Ranji Trophy stats are not attached to this player yet.':'Test career stats not found for this player.')+'</div>';
+ }
+}
+
 function renderAuctionVisual(p){
  const box=$('avatar');if(!box)return;const name=p?.name||'';box.classList.remove('stats-card');box.dataset.playerName=name;box.innerHTML='<div class="portrait-fallback">🏏</div>';
  if(name){const show=src=>{if(!src||box.dataset.playerName!==name)return;auctionPhotoCache[name]=src;const im=document.createElement('img');im.className='portrait-img';im.alt=name;im.src=src;im.onerror=()=>{im.remove();box.innerHTML='<div class="portrait-fallback">🏏</div>'};box.innerHTML='';box.appendChild(im)};
   if(auctionPhotoCache[name])show(auctionPhotoCache[name]);else fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name.replace(/\s+/g,'_'))).then(r=>r.ok?r.json():null).then(d=>show(d?.thumbnail?.source||d?.originalimage?.source)).catch(()=>{});
  }
- const el=$('playerStats');if(!el)return;const s=p?.stats||{},role=p?.role||'Batter';let fields=[];
- if(role==='Fast bowler'||role==='Spinner')fields=[['MATCHES',s.matches],['WICKETS',s.wickets],['ECONOMY',s.economy],['AVG',s.bowlingAverage??s.average]];
- else if(role==='Wicketkeeper')fields=[['MATCHES',s.matches],['RUNS',s.runs],['AVG',s.average??s.battingAverage],['DISMISSALS',s.dismissals]];
- else if(role==='All-rounder')fields=[['MATCHES',s.matches],['RUNS',s.runs],['WICKETS',s.wickets],['AVG',s.battingAverage]];
- else fields=[['MATCHES',s.matches],['RUNS',s.runs],['100s',s.hundreds],['AVG',s.battingAverage??s.average]];
- el.innerHTML=fields.map(([l,v])=>'<div class="player-stat"><b>'+((v===undefined||v===null||v==='')?'—':String(v))+'</b><span>'+l+'</span></div>').join('');
+ const el=$('playerStats');if(!el)return;renderCareerStats(p,p?.stats||null);
+ if(p&&!p.stats&&!(p.status==='Uncapped'&&String(p.country||'').toLowerCase()==='india')){
+  const playerName=name;
+  loadWikipediaTestStats(p).then(stats=>{if(!stats||box.dataset.playerName!==playerName)return;p.stats=stats;renderCareerStats(p,stats)});
+ }
 }
+
 function updateLeaderBadge(label){const el=$('leaderMark');if(!el)return;const w=String(label||'').replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/).filter(Boolean);el.textContent=w.length>1?(w[0][0]+w[1][0]).toUpperCase():(w[0]||'--').slice(0,3).toUpperCase()}
 function dockNavigate(tab,btn){document.querySelectorAll('.auction-dock button').forEach(x=>x.classList.toggle('active',x===btn));if(tab==='arena'){document.querySelectorAll('.tab-page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section-tab').forEach(x=>x.classList.remove('active'));window.scrollTo({top:0,behavior:'smooth'});return}const target=document.querySelector('.section-tabs [data-tab="'+tab+'"]');if(target&&typeof showSection==='function')showSection(tab,target)}
 new MutationObserver(()=>{$('auctionDock').classList.toggle('hidden',$('auction').classList.contains('hidden')||viewingLobby)}).observe($('auction'),{attributes:true,attributeFilter:['class']});
@@ -452,11 +515,11 @@ function statsEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function statsMoney(v){return '₹'+Number(v||0).toFixed(2)+' Cr'}
 function statsRoleClass(role){return String(role||'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')}
 function statsPlayerRow(p,kind){
- const name=statsEsc(p.name),role=statsEsc(p.role||'Player'),overseas=String(p.country||'').toLowerCase()!=='india';
+ const name=statsEsc(p.name),badge=statsEsc(((p.status||'')+' '+(p.role||'Player')).trim()),overseas=String(p.country||'').toLowerCase()!=='india';
  const amount=kind==='sold'||kind==='top'?(p.statsPrice??p.price??0):(p.base??0);
  const label=kind==='sold'?'Sold':kind==='top'?'Top pick':kind==='unsold'?'Unsold':'Base';
  const extra=(kind==='sold'||kind==='top')&&p.statsTeam?'<span class="auction-stats-badge team">'+statsEsc(p.statsTeam)+'</span>':'';
- return '<div class="auction-stats-player"><div class="auction-stats-player-main"><strong class="auction-stats-player-name">'+name+'</strong><div class="auction-stats-badges"><span class="auction-stats-badge role-'+statsRoleClass(p.role)+'">'+role+'</span>'+(overseas?'<span class="auction-stats-badge os">◎ OS</span>':'')+extra+'</div></div><div class="auction-stats-player-price"><strong>'+statsMoney(amount)+'</strong><small>'+label+'</small></div></div>';
+ return '<div class="auction-stats-player"><div class="auction-stats-player-main"><strong class="auction-stats-player-name">'+name+'</strong><div class="auction-stats-badges"><span class="auction-stats-badge role-'+statsRoleClass(p.role)+'">'+badge+'</span>'+(overseas?'<span class="auction-stats-badge os">◎ OS</span>':'')+extra+'</div></div><div class="auction-stats-player-price"><strong>'+statsMoney(amount)+'</strong><small>'+label+'</small></div></div>';
 }
 function renderAuctionStats(tab=activeAuctionStatsTab){
  activeAuctionStatsTab=tab;
@@ -470,9 +533,7 @@ function renderAuctionStats(tab=activeAuctionStatsTab){
  $('auctionStatsNote').textContent=notes[tab]||notes.upcoming;
  const list=$('auctionStatsList');
  if(tab==='upcoming'){
-  const groups=[];
-  data.upcoming.forEach(p=>{const key=(p.status||'Player')+'|'+(p.role||'Other');let g=groups[groups.length-1];if(!g||g.key!==key){g={key,label:(p.status||'Player')+' · '+(p.role||'Other'),players:[]};groups.push(g)}g.players.push(p)});
-  list.innerHTML=groups.length?groups.map(g=>'<div class="auction-stats-set"><strong>'+statsEsc(g.label)+'</strong><span>'+g.players.length+' players</span></div>'+g.players.map(p=>statsPlayerRow(p,'upcoming')).join('')).join(''):'<div class="auction-stats-empty">No upcoming players.</div>';
+  list.innerHTML=data.upcoming.length?data.upcoming.map(p=>statsPlayerRow(p,'upcoming')).join(''):'<div class="auction-stats-empty">No upcoming players.</div>';
  }else{
   const arr=tab==='sold'?data.sold:tab==='unsold'?data.unsold:data.top;
   list.innerHTML=arr.length?arr.slice().reverse().map(p=>statsPlayerRow(p,tab)).join(''):'<div class="auction-stats-empty">'+(tab==='sold'?'No players sold yet.':tab==='unsold'?'No unsold players yet.':'Top picks will appear after players are sold.')+'</div>';
