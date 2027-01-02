@@ -379,44 +379,47 @@ function aiTurn(){
   if(auctionPaused||locked||!current)return;
   const next=high?highBid+bidStep(current,highBid):current.base;
   const roleKey=r=>(r==='Fast bowler'||r==='Spinner')?'Bowler':r;
-  const target={Wicketkeeper:2,Batter:5,Bowler:5,'All-rounder':3};
-  const originalBudget=+$('budget').value;
+  const targets={Wicketkeeper:2,Batter:5,Bowler:5,'All-rounder':3};
+  const openingPurse=Math.max(1,+$('budget').value||100);
   const candidates=teams.slice(1).map(t=>{
-   const total=t.squad.length, remainingSlots=squadLimit-total;
-   if(t.id===lastBidderId||t===high||remainingSlots<=0||!affordable(t,next)||!canAddPlayer(t,current))return null;
+   const slotsLeft=squadLimit-t.squad.length;
+   if(t.id===lastBidderId||t===high||slotsLeft<=0||!affordable(t,next)||!canAddPlayer(t,current))return null;
    const key=roleKey(current.role);
-   const roleCount=t.squad.filter(p=>roleKey(p.role)===key).length;
-   const roleNeed=Math.max(0,(target[key]||3)-roleCount);
-   if(roleNeed<=0)return null;
-   const averageSlotBudget=t.budget/Math.max(1,remainingSlots);
-   const reserve=Math.max(0,remainingSlots-1)*averageSlotBudget*.72;
+   const count=t.squad.filter(p=>roleKey(p.role)===key).length;
+   const need=Math.max(0,(targets[key]||3)-count);
+   if(!need)return null;
+   const avgSlotBudget=t.budget/Math.max(1,slotsLeft);
+   const reserve=Math.max(0,slotsLeft-1)*avgSlotBudget*.75;
    const spendable=Math.max(0,t.budget-reserve);
-   const quality=current.status==='Capped'?1.25:.82;
-   const needFactor=roleNeed>=4?1.22:roleNeed===3?1.12:roleNeed===2?1.02:.88;
-   const squadFactor=total<5?1.12:total<10?1.04:1;
-   const purseRatio=t.budget/originalBudget;
-   const purseFactor=purseRatio<.35?.78:purseRatio<.55?.90:1;
-   const estimatedValue=current.base*quality*needFactor*squadFactor*purseFactor*6;
-   const hardCap=originalBudget*.15;
+   const capped=current.status==='Capped';
+   const quality=capped?1.15:.82;
+   const needFactor=need>=4?1.18:need===3?1.10:need===2?1.0:.88;
+   const squadFactor=t.squad.length<5?1.08:1;
+   const purseRatio=t.budget/openingPurse;
+   const purseFactor=purseRatio<.30?.72:purseRatio<.50?.86:1;
+   const estimatedValue=current.base*(capped?4.5:3.2)*quality*needFactor*squadFactor*purseFactor;
+   // Absolute limit prevents any AI from spending more than 10% of its opening purse on one player.
+   const hardCap=openingPurse*.10;
    const maxBid=Math.min(hardCap,spendable,Math.max(current.base,estimatedValue));
    if(next>maxBid)return null;
    const pressure=next/Math.max(.01,maxBid);
-   let chance=.10+Math.min(.35,roleNeed*.08)+(total<5?.08:0);
-   chance*=1/(1+Math.pow(Math.max(0,pressure-.68),2)*5);
-   if(purseRatio<.25)chance*=.55;
-   chance=Math.max(.005,Math.min(.58,chance));
-   return {t,need:roleNeed,chance,maxBid};
+   let chance=.12+Math.min(.32,need*.075)+(t.squad.length<5?.06:0);
+   chance*=1/(1+Math.pow(Math.max(0,pressure-.65),2)*7);
+   if(purseRatio<.25)chance*=.5;
+   chance=Math.max(.005,Math.min(.52,chance));
+   return {t,need,chance,maxBid};
   }).filter(Boolean);
   if(!candidates.length)return;
   const interested=candidates.filter(x=>Math.random()<x.chance);
-  if(!interested.length){if(Date.now()+1100<bidDeadline){stepTimer=setTimeout(aiTurn,900);}return;}
-  interested.sort((a,b)=>(b.need-a.need)||(b.chance-a.chance));
-  const topNeed=interested[0].need;
-  const shortlist=interested.filter(x=>x.need>=topNeed-1);
+  if(!interested.length){if(Date.now()+1100<bidDeadline)stepTimer=setTimeout(aiTurn,900);return;}
+  interested.sort((x,y)=>(y.need-x.need)||(y.chance-x.chance));
+  const bestNeed=interested[0].need;
+  const shortlist=interested.filter(x=>x.need>=bestNeed-1);
   const pick=shortlist[Math.floor(Math.random()*shortlist.length)];
   if(next>pick.maxBid)return;
   high=pick.t;lastBidderId=pick.t.id;highBid=next;playBidSound();
-  say(pick.t.name+' bids '+cash(next)+' for '+current.name+'.');updateBid();$('confirm').disabled=true;$('bid').disabled=(high===teams[0]);
+  say(pick.t.name+' bids '+cash(next)+' for '+current.name+'.');updateBid();
+  $('confirm').disabled=true;$('bid').disabled=(high===teams[0]);
   startBidTimer(true);saveAuctionState();stepTimer=setTimeout(aiTurn,850);
 }
 function isOverseasPlayer(p){return String(p?.country||p?.nationality||'').trim().toLowerCase()!=='india'}function overseasCount(team){return team.squad.filter(isOverseasPlayer).length}function canAddPlayer(team,p){return !isOverseasPlayer(p)||overseasCount(team)<8}function confirmSale(){if(!high||high.id!==0||locked)return;if(!canAddPlayer(high,current)){say('Your squad already has 8 overseas players. You cannot buy another overseas player.');return}finishLot(high)}function passPlayer(){if(locked||humanPassed)return;humanPassed=true;$('bid').disabled=true;$('pass').disabled=true;$('confirm').disabled=true;say('You pass on '+current.name+'. AI teams will continue bidding.');/* A pass only stops the human from placing further bids. Any bid already placed remains the leading valid bid until another team outbids it or the timer expires. */$('confirm').disabled=true;saveAuctionState();if(stepTimer)clearTimeout(stepTimer);stepTimer=setTimeout(aiTurn,250)}
