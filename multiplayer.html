@@ -479,10 +479,10 @@ body:has(.auction-dock:not(.hidden)){padding-bottom:calc(78px + env(safe-area-in
    <button type="button" class="auction-stats-tab active" data-stats-tab="upcoming">◷ Up <span id="statsUpcomingCount">0</span></button>
    <button type="button" class="auction-stats-tab" data-stats-tab="sold">☑ Sold <span id="statsSoldCount">0</span></button>
    <button type="button" class="auction-stats-tab" data-stats-tab="unsold">⊗ Un <span id="statsUnsoldCount">0</span></button>
-   <button type="button" class="auction-stats-tab" data-stats-tab="search">⌕ Search</button>
+   <button type="button" class="auction-stats-tab" data-stats-tab="top">🏆 Top <span id="statsTopCount">0</span></button>
   </div>
   <div id="auctionStatsNote" class="auction-stats-note">Upcoming players currently remaining in the auction pool.</div>
-  <div id="auctionStatsSearchBox" class="auction-stats-search hidden"><input id="auctionStatsSearchInput" type="search" placeholder="Search player name, role, country or status…" autocomplete="off" aria-label="Search all auction players"></div>
+  <div id="auctionStatsSearchBox" class="auction-stats-search"><input id="auctionStatsSearchInput" type="search" placeholder="Search upcoming players by name, role or country…" autocomplete="off" aria-label="Search players in selected auction list"></div>
   <div id="auctionStatsList" class="auction-stats-list"></div>
  </section>
 </div>
@@ -704,9 +704,12 @@ function statsPlayerRow(p,kind){
 }
 function renderStatsSearch(){
  const query=$('auctionStatsSearchInput').value.trim().toLowerCase();
- const all=auctionStatsSnapshot().all;
- const matches=query?all.filter(p=>[p.name,p.role,p.country,p.status,p.statsViewStatus,p.statsTeam].some(v=>String(v||'').toLowerCase().includes(query))):[];
- $('auctionStatsList').innerHTML=query?(matches.length?matches.slice(0,120).map(p=>statsPlayerRow(p,'search')).join(''):'<div class="auction-stats-empty">No players found. Try another name or filter.</div>'):'<div class="auction-stats-empty">Search across all players by name, role, country or status.</div>';
+ const data=auctionStatsSnapshot();
+ const source=activeAuctionStatsTab==='upcoming'?data.upcoming:activeAuctionStatsTab==='sold'?data.sold:data.unsold;
+ const matches=query?source.filter(p=>[p.name,p.role,p.country,p.status,p.statsTeam].some(v=>String(v||'').toLowerCase().includes(query))):source;
+ const kind=activeAuctionStatsTab;
+ const empty=kind==='upcoming'?'No upcoming players match this search.':kind==='sold'?'No sold players match this search.':'No unsold players match this search.';
+ $('auctionStatsList').innerHTML=matches.length?matches.slice().reverse().map(p=>statsPlayerRow(p,kind)).join(''):'<div class="auction-stats-empty">'+(query?empty:(kind==='upcoming'?'No upcoming players.':kind==='sold'?'No players sold yet.':'No players have gone unsold yet.'))+'</div>';
 }
 function renderAuctionStats(tab=activeAuctionStatsTab){
  activeAuctionStatsTab=tab;
@@ -714,28 +717,27 @@ function renderAuctionStats(tab=activeAuctionStatsTab){
  $('statsUpcomingCount').textContent=data.upcoming.length;
  $('statsSoldCount').textContent=data.sold.length;
  $('statsUnsoldCount').textContent=data.unsold.length;
+ $('statsTopCount').textContent=data.top.length;
  document.querySelectorAll('[data-stats-tab]').forEach(b=>b.classList.toggle('active',b.dataset.statsTab===tab));
- const searchMode=tab==='search';
- $('auctionStatsSearchBox').classList.toggle('hidden',!searchMode);
- $('auctionStatsNote').classList.toggle('hidden',searchMode);
- const notes={upcoming:'Upcoming players currently remaining in the auction pool.',sold:'Players successfully purchased by teams.',unsold:'Players who completed their lot without a winning bid.',search:'Search all players in this auction pool.'};
- if(!searchMode)$('auctionStatsNote').textContent=notes[tab]||notes.upcoming;
+ const searchable=tab==='upcoming'||tab==='sold'||tab==='unsold';
+ $('auctionStatsSearchBox').classList.toggle('hidden',!searchable);
+ $('auctionStatsNote').classList.toggle('hidden',searchable);
+ const placeholders={upcoming:'Search upcoming players by name, role or country…',sold:'Search sold players by name, team, role or country…',unsold:'Search unsold players by name, role or country…'};
+ $('auctionStatsSearchInput').placeholder=placeholders[tab]||'Search players…';
+ const notes={top:'Top 10 players by highest sold bid.'};
+ if(!searchable)$('auctionStatsNote').textContent=notes[tab]||'';
  const list=$('auctionStatsList');
- if(tab==='upcoming'){
-  list.innerHTML=data.upcoming.length?data.upcoming.map(p=>statsPlayerRow(p,'upcoming')).join(''):'<div class="auction-stats-empty">No upcoming players.</div>';
- }else if(tab==='sold'||tab==='unsold'){
-  const arr=tab==='sold'?data.sold:data.unsold;
-  list.innerHTML=arr.length?arr.slice().reverse().map(p=>statsPlayerRow(p,tab)).join(''):'<div class="auction-stats-empty">'+(tab==='sold'?'No players sold yet.':'No players have gone unsold yet.')+'</div>';
- }else if(searchMode){
+ if(searchable){
   renderStatsSearch();
-  $('auctionStatsSearchInput').focus({preventScroll:true});
+ }else if(tab==='top'){
+  list.innerHTML=data.top.length?data.top.map(p=>statsPlayerRow(p,'top')).join(''):'<div class="auction-stats-empty">Top 10 bids will appear after players are sold.</div>';
  }
 }
 function openAuctionStats(){renderAuctionStats('upcoming');$('auctionStatsModal').classList.remove('hidden');document.body.style.overflow='hidden'}
 function closeAuctionStats(){ $('auctionStatsModal').classList.add('hidden');document.body.style.overflow=''}
 $('openAuctionStats').onclick=openAuctionStats;
 document.querySelectorAll('[data-close-auction-stats]').forEach(x=>x.addEventListener('click',closeAuctionStats));
-document.querySelectorAll('[data-stats-tab]').forEach(x=>x.addEventListener('click',()=>renderAuctionStats(x.dataset.statsTab)));
+document.querySelectorAll('[data-stats-tab]').forEach(x=>x.addEventListener('click',()=>{if(activeAuctionStatsTab!==x.dataset.statsTab)$('auctionStatsSearchInput').value='';renderAuctionStats(x.dataset.statsTab)}));
 $('auctionStatsSearchInput').addEventListener('input',renderStatsSearch);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auctionStatsModal').classList.contains('hidden'))closeAuctionStats()});
 
