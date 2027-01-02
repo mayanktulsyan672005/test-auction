@@ -69,62 +69,67 @@ button{ -webkit-appearance:none; appearance:none; }
 input,select,textarea{font-size:16px;}
 .panel,.tab-page,.wrap{ -webkit-overflow-scrolling:touch; }
 .mode-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap}@media(max-width:650px){.bar-right{gap:6px}.mode-link{padding:7px 9px;font-size:11px}}
-/* Larger player card directly under the TEST AUCTION header */
-#game .grid,#auction .grid{width:100%;max-width:900px;margin:0 auto}
-#game .grid>section,#auction .grid>section{min-height:470px;padding:16px 17px 18px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-start}
-#game .auction-toolbar,#auction .auction-toolbar{width:100%;max-width:none;margin:0 0 14px;padding:0 0 11px;border-bottom:1px solid #232d33}
-#game .auction-toolbar .lot-pill,#auction .auction-toolbar .lot-pill{font-size:10px;padding:8px 12px}
-#game .auction-toolbar-actions,#auction .auction-toolbar-actions{gap:8px}
-#game .tool-btn,#auction .tool-btn{width:38px;height:38px;min-width:38px;border-radius:12px;font-size:17px}
-#game .progress,#auction .progress{margin:0 0 16px!important;height:5px!important;border-radius:8px!important}
-#game .auction-stage,#auction .auction-stage{grid-template-columns:minmax(132px,38%) minmax(0,1fr)!important;gap:16px!important;min-height:238px!important;align-items:stretch!important}
-#game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{width:100%!important;height:238px!important;min-height:238px!important;border-radius:18px!important}
-#game .player-info,#auction .player-info{display:flex;flex-direction:column;justify-content:center;min-width:0!important;padding:2px 0!important}
-#game .eyebrow,#auction .eyebrow{font-size:10px!important;padding:5px 9px!important;margin-bottom:8px!important}
-#game .pname,#auction .pname{font-size:clamp(23px,3.2vw,30px)!important;line-height:1.1!important;margin:3px 0 12px!important}
-#game .player-stats,#auction .player-stats{padding:10px 0 11px!important;margin:0 0 10px!important;gap:5px!important}
-#game .player-stat b,#auction .player-stat b{font-size:15px!important}
-#game .player-stat span,#auction .player-stat span{font-size:8px!important}
-#game .base,#auction .base{font-size:11px!important;margin-top:5px!important}
-#game .bidstrip,#auction .bidstrip{margin-top:16px!important;padding:13px 0 14px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px!important;gap:10px!important;min-height:82px}
-#game .current-bid-block strong,#auction .current-bid-block strong{font-size:25px!important}
-#game .leader-chip,#auction .leader-chip{padding:8px 10px!important;gap:8px!important}
-#game .leader-crest,#auction .leader-crest{width:34px!important;height:34px!important;flex-basis:34px!important}
-#game .leader-chip strong,#auction .leader-chip strong{font-size:12px!important}
-#game .timer-ring,#auction .timer-ring{width:62px!important;height:62px!important}
-#game .timer-ring strong,#auction .timer-ring strong{font-size:19px!important}
-#game .auction-summarybar,#auction .auction-summarybar{padding:12px 10px!important;margin:0 0 12px!important}
-#game .auction-summarybar b,#auction .auction-summarybar b{font-size:12px!important}
-#game .controls,#auction .controls{gap:10px!important}
-#game .controls button,#auction .controls button{min-height:58px!important;padding:15px 9px!important;border-radius:16px!important;font-size:13px!important}
-#game #bid,#auction #bidNow{font-size:15px!important}
+
+/* Compact reference-style player card: logo > toolbar > player card */
+#game .grid,#auction .grid{width:100%;max-width:760px;margin:0 auto}
+#game .grid>section,#auction .grid>section{min-height:0!important;padding:11px 12px 12px!important;border-radius:20px!important;display:block!important}
+#game .auction-toolbar,#auction .auction-toolbar{width:100%;max-width:760px;margin:0 auto 7px!important;padding:4px 2px 6px!important;border:0!important;min-height:34px}
+#game .auction-toolbar .lot-pill,#auction .auction-toolbar .lot-pill{font-size:9px;padding:6px 9px}
+#game .auction-toolbar-actions,#auction .auction-toolbar-actions{gap:5px}
+#game .tool-btn,#auction .tool-btn{width:31px;height:31px;min-width:31px;border-radius:9px;font-size:14px}
+#game .progress,#auction .progress{margin:-11px -12px 9px!important;height:4px!important;border-radius:0!important}
+#game .auction-stage,#auction .auction-stage{grid-template-columns:104px minmax(0,1fr)!important;gap:11px!important;min-height:144px!important;align-items:stretch!important}
+#game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{width:104px!important;height:144px!important;min-height:144px!important;border-radius:13px!important}
+#game .player-info,#auction .player-info{display:flex;flex-direction:column;justify-content:center;min-width:0!important;padding:0!important}
+#game .eyebrow,#auction .eyebrow{font-size:8px!important;padding:4px 7px!important;margin:0 2px 5px 0!important}
+#game .pname,#auction .pname{font-size:clamp(17px,4.8vw,22px)!important;line-height:1.08!important;margin:2px 0 6px!important}
+#game .player-stats,#auction .player-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;padding:6px 0!important;margin:0 0 5px!important;gap:2px!important}
+#game .player-stat,#auction .player-stat{border-right:1px solid #20292e!important}
+#game .player-stat:last-child,#auction .player-stat:last-child{border:0!important}
+#game .player-stat b,#auction .player-stat b{font-size:11px!important;line-height:1.1!important}
+#game .player-stat span,#auction .player-stat span{font-size:6px!important;letter-spacing:0!important;margin-top:2px!important}
+#game .base,#auction .base{font-size:8px!important;margin-top:3px!important}
+#game .bidstrip,#auction .bidstrip{margin-top:8px!important;padding:7px 0 8px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px!important;gap:6px!important;min-height:0!important}
+#game .current-bid-block small,#auction .current-bid-block small{font-size:7px!important;letter-spacing:.8px!important}
+#game .current-bid-block strong,#auction .current-bid-block strong{font-size:18px!important;margin-top:2px!important}
+#game .current-bid-block .next-line,#auction .current-bid-block .next-line{font-size:8px!important;margin-top:2px!important}
+#game .leader-chip,#auction .leader-chip{padding:5px 6px!important;gap:5px!important}
+#game .leader-crest,#auction .leader-crest{width:25px!important;height:25px!important;flex-basis:25px!important;font-size:8px!important}
+#game .leader-chip small,#auction .leader-chip small{font-size:6px!important;letter-spacing:0!important}
+#game .leader-chip strong,#auction .leader-chip strong{font-size:9px!important;margin-top:1px!important}
+#game .timer-ring,#auction .timer-ring{width:46px!important;height:46px!important;border-width:2px!important}
+#game .timer-ring strong,#auction .timer-ring strong{font-size:15px!important}
+#game .timer-ring small,#auction .timer-ring small{font-size:6px!important;margin-top:2px!important}
+#game .auction-summarybar,#auction .auction-summarybar{padding:7px 7px!important;margin:0 0 7px!important;border-radius:18px!important}
+#game .auction-summarybar span,#auction .auction-summarybar span{font-size:6px!important}
+#game .auction-summarybar b,#auction .auction-summarybar b{font-size:9px!important;margin-top:1px!important}
+#game .controls,#auction .controls{grid-template-columns:68px minmax(0,1fr) 36px!important;gap:6px!important;margin:0!important}
+#game .controls button,#auction .controls button{min-height:42px!important;padding:8px 5px!important;border-radius:12px!important;font-size:10px!important}
+#game #bid,#auction #bidNow{font-size:11px!important}
 #game .tiny[style*="margin-top:10px"],#auction .tiny[style*="margin-top:10px"]{display:none!important}
 @media(max-width:520px){
- #game .grid>section,#auction .grid>section{min-height:0;padding:14px 14px 16px;border-radius:22px}
- #game .auction-toolbar,#auction .auction-toolbar{margin-bottom:14px;padding-bottom:10px}
- #game .auction-toolbar-actions,#auction .auction-toolbar-actions{gap:6px}
- #game .tool-btn,#auction .tool-btn{width:34px;height:34px;min-width:34px;font-size:15px}
- #game .auction-stage,#auction .auction-stage{grid-template-columns:minmax(126px,40%) minmax(0,1fr)!important;gap:12px!important;min-height:224px!important}
- #game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{height:224px!important;min-height:224px!important;border-radius:16px!important}
- #game .pname,#auction .pname{font-size:clamp(21px,6vw,26px)!important;margin:3px 0 10px!important}
- #game .player-stats,#auction .player-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:9px!important;padding:9px 0!important}
- #game .player-stat:nth-child(2),#auction .player-stat:nth-child(2){border-right:0}
- #game .player-stat b,#auction .player-stat b{font-size:14px!important}
- #game .bidstrip,#auction .bidstrip{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px!important;gap:6px!important;margin-top:14px!important}
- #game .current-bid-block strong,#auction .current-bid-block strong{font-size:21px!important}
- #game .leader-chip,#auction .leader-chip{padding:6px 7px!important;gap:5px!important}
- #game .leader-crest,#auction .leader-crest{width:28px!important;height:28px!important;flex-basis:28px!important}
- #game .leader-chip small,#auction .leader-chip small{font-size:7px!important}
- #game .leader-chip strong,#auction .leader-chip strong{font-size:10px!important}
- #game .timer-ring,#auction .timer-ring{width:54px!important;height:54px!important}
- #game .controls,#auction .controls{grid-template-columns:76px minmax(0,1fr) 42px!important;gap:7px!important}
- #game .controls button,#auction .controls button{min-height:54px!important;padding:12px 5px!important;font-size:11px!important}
- #game #bid,#auction #bidNow{font-size:12px!important}
+ #game .grid>section,#auction .grid>section{padding:10px!important;border-radius:18px!important}
+ #game .auction-stage,#auction .auction-stage{grid-template-columns:96px minmax(0,1fr)!important;gap:9px!important;min-height:132px!important}
+ #game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{width:96px!important;height:132px!important;min-height:132px!important;border-radius:12px!important}
+ #game .pname,#auction .pname{font-size:clamp(16px,4.6vw,20px)!important}
+ #game .player-stat b,#auction .player-stat b{font-size:10px!important}
+ #game .player-stat span,#auction .player-stat span{font-size:5.5px!important}
+ #game .bidstrip,#auction .bidstrip{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px!important;gap:4px!important}
+ #game .current-bid-block strong,#auction .current-bid-block strong{font-size:16px!important}
+ #game .leader-chip,#auction .leader-chip{padding:4px!important;gap:4px!important}
+ #game .leader-crest,#auction .leader-crest{width:22px!important;height:22px!important;flex-basis:22px!important}
+ #game .leader-chip strong,#auction .leader-chip strong{font-size:8px!important}
+ #game .timer-ring,#auction .timer-ring{width:42px!important;height:42px!important}
+ #game .controls,#auction .controls{grid-template-columns:62px minmax(0,1fr) 34px!important;gap:5px!important}
+ #game .controls button,#auction .controls button{min-height:39px!important;padding:7px 3px!important;font-size:9px!important}
+ #game #bid,#auction #bidNow{font-size:10px!important}
+ #game .auction-toolbar,#auction .auction-toolbar{margin-bottom:5px!important;padding:2px 1px 4px!important}
+ #game .tool-btn,#auction .tool-btn{width:29px;height:29px;min-width:29px;font-size:13px}
 }
 @media(min-width:700px){
- #game .grid>section,#auction .grid>section{padding:20px 22px 22px}
- #game .auction-stage,#auction .auction-stage{grid-template-columns:180px minmax(0,1fr)!important;min-height:270px!important;gap:20px!important}
- #game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{height:270px!important;min-height:270px!important}
+ #game .grid>section,#auction .grid>section{padding:13px 15px 14px!important}
+ #game .auction-stage,#auction .auction-stage{grid-template-columns:120px minmax(0,1fr)!important;min-height:160px!important}
+ #game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{width:120px!important;height:160px!important;min-height:160px!important}
 }
 
 </style><style>/* Reference-inspired mobile live auction */
@@ -181,8 +186,8 @@ body:has(.auction-dock:not(.hidden)){padding-bottom:calc(78px + env(safe-area-in
 @media(min-width:700px){#game .auction-stage,#auction .auction-stage{grid-template-columns:145px minmax(0,1fr)}#game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{width:145px;height:210px;min-height:210px}}</style></head><body><div class="wrap">
 <header class="bar"><div><div class="logo">🏏 TEST <b>AUCTION</b></div><div class="tag">A legends-era Test cricket player auction · Test debuts from 1980 onwards</div></div><div class="bar-right"><span class="chip">AI AUCTION</span><a class="secondary mode-link" href="/">↔ MODES</a><a class="secondary mode-link" href="/friends">👥 PLAY WITH FRIENDS</a><button class="secondary" id="soundToggle" type="button">🔊 SOUND ON</button><button class="secondary" id="newAuctionTop">↻ New auction</button></div></header>
 <section id="setup" class="panel setup"><h1>Set up your auction</h1><div class="muted">Build your dream Test squad from 500-player pool: 299 Test-capped players and 201 uncapped players.</div><div class="formgrid"><div class="field"><label>Choose your IPL team</label><select id="teamName"><option>Chennai Super Kings</option><option>Mumbai Indians</option><option>Royal Challengers Bengaluru</option><option>Kolkata Knight Riders</option><option>Sunrisers Hyderabad</option><option>Rajasthan Royals</option><option>Delhi Capitals</option><option>Punjab Kings</option><option>Gujarat Titans</option><option>Lucknow Super Giants</option></select></div><div class="field"><label>Starting purse</label><select id="budget"><option value="100">₹100 Crore</option><option value="150">₹150 Crore</option><option value="200">₹200 Crore</option><option value="75">₹75 Crore</option></select></div><div class="field"><label>Squad size</label><select id="squadSize"><option value="15">15 players</option><option value="18">18 players</option><option value="25" selected>25 players (maximum)</option></select></div><div class="field"><label>Player pool size</label><select id="poolSize"><option value="100">100 players (60 Indian · 40 Overseas)</option><option value="150">150 players (90 Indian · 60 Overseas)</option><option value="200">200 players (120 Indian · 80 Overseas)</option><option value="250">250 players (150 Indian · 100 Overseas)</option><option value="300" selected>300 players (180 Indian · 120 Overseas)</option><option value="400">400 players (240 Indian · 160 Overseas)</option><option value="500">500 players (300 Indian · 200 Overseas)</option></select><div class="tiny">Pool ratio fixed at 3 Indian : 2 Overseas (60:40).</div></div><div class="field"><label>Number of teams</label><select id="rivalCount"><option value="1">2 teams (including yours)</option><option value="2">3 teams (including yours)</option><option value="3">4 teams (including yours)</option><option value="4">5 teams (including yours)</option><option value="5">6 teams (including yours)</option><option value="6">7 teams (including yours)</option><option value="7">8 teams (including yours)</option><option value="8">9 teams (including yours)</option><option value="9" selected>10 teams (including yours)</option></select></div><div class="field"><label>Bidding timer (host setting · applies to every player)</label><select id="bidDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds (maximum)</option></select></div></div><section class="panel" style="margin:14px 0;background:#101b2c"><div class="head"><h2>🕘 ROOM HISTORY</h2><span class="tiny">Recent auction rooms</span></div><div id="roomHistory" class="tiny">No previous rooms yet.</div></section><button type="button" class="full" id="start">START AUCTION →</button><div class="tiny" style="margin-top:12px">Single-device game against AI teams. Internet or sign-up not required. Multiplayer room sharing is not enabled in this offline version.</div></section>
-<main id="game" class="hidden"><div class="grid"><section class="panel">
-<div class="auction-toolbar"><span class="lot-pill" id="lot">LOT 1 / 500</span><div class="auction-toolbar-actions"><button class="tool-btn" id="pauseBtn" title="Pause / Resume">Ⅱ</button><button class="tool-btn danger" id="endBtn" title="End auction">×</button><button class="tool-btn" title="Squads" onclick="document.querySelector('.auction-dock button:first-child').click()">♧</button><button class="tool-btn gold" title="Settings" onclick="showSection('settingsPage',document.querySelector('.section-tabs [data-tab=settingsPage]'))">⚙</button><button class="tool-btn" id="homeBtn" title="Home">⌂</button></div></div>
+<main id="game" class="hidden"><div class="auction-toolbar"><span class="lot-pill" id="lot">LOT 1 / 500</span><div class="auction-toolbar-actions"><button class="tool-btn" id="pauseBtn" title="Pause / Resume">Ⅱ</button><button class="tool-btn danger" id="endBtn" title="End auction">×</button><button class="tool-btn" title="Squads" onclick="document.querySelector('.auction-dock button:first-child').click()">♧</button><button class="tool-btn gold" title="Settings" onclick="showSection('settingsPage',document.querySelector('.section-tabs [data-tab=settingsPage]'))">⚙</button><button class="tool-btn" id="homeBtn" title="Home">⌂</button></div></div>
+<div class="grid"><section class="panel">
 <div class="progress"><span id="progress"></span></div><div class="auction-stage"><div class="avatar" id="avatar">🏏</div><div class="player-info"><div class="eyebrow" id="role">BATTER · INDIA</div><div class="pname" id="playerName">Sunil Gavaskar</div><div class="player-stats" id="playerStats"></div><div class="pmeta" id="meta">Opening batter · Right hand</div><div class="price" id="price">₹3.00 Cr</div><div class="base" id="base">Base price · bidding open</div></div></div><div id="lotResult" class="lot-result" aria-live="assertive"></div><div class="bidstrip"><div class="current-bid-block"><small>CURRENT BID</small><strong id="currentBid">—</strong><small class="next-line">Next bid · <span id="nextBid">₹3.50 Cr</span></small></div><div class="leader-chip"><span class="leader-crest" id="leaderMark">--</span><div><small>LEADING TEAM</small><strong id="highBidder">No bids</strong></div></div><div class="timer-ring"><strong id="timerDisplay">15s</strong><small>SEC</small></div></div><div class="auction-summarybar"><div><span>SQUAD</span><b id="arenaSquad">0/25</b></div><div><span>OS</span><b id="arenaOs">0/8</b></div><div><span>PURSE</span><b id="arenaPurse">₹0 / ₹0 Cr</b></div></div><div class="controls"><button class="secondary" id="pass">▷ PASS</button><button id="bid">PLACE BID</button><button class="squad-shortcut" type="button" onclick="document.querySelector('.auction-dock button:first-child').click()">☷</button></div><button id="confirm" disabled hidden aria-hidden="true" tabindex="-1"></button><div class="tiny" style="margin-top:10px">Bid increment ₹0.50 Cr · AI teams bid based on squad balance and remaining purse.</div></section>
 </div><nav class="section-tabs" aria-label="Game sections"><button class="section-tab active" data-tab="playersPage" onclick="showSection('playersPage',this)">👥 PLAYERS</button><button class="section-tab" data-tab="chatPage" onclick="showSection('chatPage',this)">📋 AUCTION FEED</button><button class="section-tab" data-tab="settingsPage" onclick="showSection('settingsPage',this)">⚙️ SETTINGS</button></nav><div id="playersPage" class="tab-page active"><div class="dashboard-grid"><section class="panel"><div class="head"><h2>TEAM PURSES</h2><span class="pill">Live standings</span></div><div class="teams" id="teams"></div></section></div>
 <div class="lower"><section class="panel"><div class="head"><h2>TEAM SQUADS</h2><span class="pill" id="squadCount">0 / 25 players</span></div><div class="settings" style="margin-bottom:10px"><select id="squadTeamView" aria-label="Choose team squad"><option value="0">Your team</option></select><span class="pill" id="squadSpend">Spent ₹0.00 Cr</span></div><div class="settings" style="margin:8px 0"><button type="button" onclick="saveMySquad()">⬇️ Save selected squad</button><button type="button" class="secondary" onclick="shareMySquad()">↗️ Share selected squad</button></div><div class="roster" id="roster"><div class="tiny">Purchased players will appear here.</div></div></section><section class="panel"><div class="head"><h2>PLAYER POOL</h2><span class="pill" id="poolCount">Player pool</span></div><div class="tiny">500-player pool supplied by the user: 299 Test-capped players and 201 uncapped players. Player countries, roles and base prices are taken from the supplied list.</div><div class="settings" style="margin-top:12px"><input id="playerSearch" type="search" placeholder="Search player name..." aria-label="Search players by name" style="min-width:190px;flex:1"><select id="filter" aria-label="Filter by player role"><option value="All">All roles</option><option>Batter</option><option>Wicketkeeper</option><option>All-rounder</option><option>Fast bowler</option><option>Spinner</option></select><select id="statusFilter" aria-label="Filter by Test cap status"><option value="All">Capped &amp; uncapped</option><option value="Capped">Test-capped</option><option value="Uncapped">Uncapped (no Test cap)</option></select><select id="poolViewFilter" aria-label="Player pool view"><option value="remaining">Remaining players</option><option value="unsold">Unsold players</option></select><span class="pill" id="remaining">500 remaining</span></div><div class="roster" id="poolPreview" style="margin-top:8px;max-height:190px"></div></section></div></div><section id="chatPage" class="tab-page panel"><div class="head"><h2>📋 AUCTION FEED</h2><span class="pill">Live auction activity</span></div><div class="feed" id="feed" style="height:360px"></div></section><div id="settingsPage" class="tab-page"><section class="panel settings-panel"><div class="head"><h2>⚙️ SETTINGS</h2><span class="pill">Auction controls</span></div><div class="settings" id="settingsControls"><div class="setting-item"><label for="liveBidDuration">Bidding timer</label><select id="liveBidDuration" onchange="changeBidDuration(this.value)" style="padding:7px 9px;border-radius:8px;background:var(--panel);color:var(--text);border:1px solid var(--line)"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15" selected>15 sec</option><option value="20">20 sec</option></select></div><button class="secondary" id="soundToggleSettings" type="button" onclick="document.getElementById('soundToggle').click()">🔊 Sound settings</button><button class="secondary" id="newAuctionSettings" type="button" onclick="document.getElementById('newAuctionTop').click()">↻ New auction</button></div></section></div></main>
