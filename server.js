@@ -81,41 +81,43 @@ function aiBid(r){
  const targets={Batter:5,Wicketkeeper:2,'All-rounder':3,Bowler:5};
  const rating=Number(player.rating||player.overall||player.skillRating||0);
  const tier=String(player.tier||player.category||'').toLowerCase();
- const isMarquee=rating>=88||/marquee|elite|legend|platinum|gold|tier.?s|tier.?a/.test(tier);
- const qualityMultiplier=isMarquee?7.5:5.0;
+ const elite=rating>=88||/marquee|elite|legend|platinum|gold|tier.?s|tier.?a/.test(tier);
+ const quality=player.status==='Uncapped'?3.0:(elite?5.0:4.2);
  const teams=a.teams.filter(t=>t.ai&&a.high?.id!==t.id&&canBuy(t,player)&&t.purse>=amount).map(t=>{
-  const slotsLeft=Math.max(1,t.limit-t.squad.length);
+  const slotsLeft=t.limit-t.squad.length;
+  if(slotsLeft<=0)return null;
   const roleCount=t.squad.filter(p=>(p.role==='Fast bowler'||p.role==='Spinner'?'Bowler':p.role)===role).length;
   const need=Math.max(0,(targets[role]||3)-roleCount);
-  const originalPurse=Number(t.initialPurse||100);
-  const minimumSlotReserve=Math.max(0,slotsLeft-1)*0.75;
-  const spendable=Math.max(0,t.purse-minimumSlotReserve);
-  const needMultiplier=need>=4?1.25:need===3?1.15:need===2?1.05:need===1?0.9:0;
-  const persona=Number(t.aiAggression||1);
-  const valuation=base*qualityMultiplier*needMultiplier*persona;
-  // Strict per-player ceiling: never let a bidding war consume a franchise's purse.
-  const hardPlayerCap=Math.min(originalPurse*0.20,Math.max(base,valuation));
-  const maxBid=Math.min(spendable,hardPlayerCap);
+  if(!need)return null;
+  const originalPurse=Math.max(1,Number(t.initialPurse)||100);
+  const avgSlotBudget=t.purse/Math.max(1,slotsLeft);
+  const reserve=Math.max(0,slotsLeft-1)*avgSlotBudget*.75;
+  const spendable=Math.max(0,t.purse-reserve);
+  const needFactor=need>=4?1.18:need===3?1.10:need===2?1.0:.88;
+  const persona=Math.max(.8,Math.min(1.15,Number(t.aiAggression)||1));
+  const valuation=base*quality*needFactor*persona;
+  // Hard ceiling is independent of AI aggression: no player can consume more than 10% of opening purse.
+  const hardCap=originalPurse*.10;
+  const maxBid=Math.min(spendable,hardCap,Math.max(base,valuation));
   return {t,need,maxBid};
- }).filter(x=>x.need>0&&amount<=x.maxBid)
+ }).filter(x=>x&&amount<=x.maxBid)
  .sort((x,y)=>(y.need-x.need)||(y.maxBid-x.maxBid));
  if(!teams.length)return;
  const choice=teams[0];
- const remaining=(choice.maxBid-amount)/Math.max(0.01,choice.maxBid);
- const pressure=amount/Math.max(0.01,choice.maxBid);
- // Distinct bot temperaments, hesitation and occasional late counter-bids.
- const chance=Math.min(0.68,0.12+choice.need*0.07+remaining*0.20+(pressure>0.82?0.08:0));
- const delay=1200+Math.floor(Math.random()*2600);
+ const pressure=amount/Math.max(.01,choice.maxBid);
+ const remaining=Math.max(0,(choice.maxBid-amount)/Math.max(.01,choice.maxBid));
+ const chance=Math.max(.03,Math.min(.62,.10+choice.need*.065+remaining*.18-pressure*.10));
+ const delay=1100+Math.floor(Math.random()*2200);
  const wait=Math.max(0,Math.min(delay,Math.max(0,a.deadline-Date.now()-250)));
  setTimeout(()=>{
   if(a.status!=='live'||a.current?.id!==player.id)return;
   const nextAmount=a.high?a.highBid+step(player,a.highBid):base;
   if(a.high?.id===choice.t.id||nextAmount>choice.maxBid||!canBuy(choice.t,player)||choice.t.purse<nextAmount)return;
   const clutch=Date.now()>=a.deadline-2200;
-  if(Math.random()<(clutch?Math.min(0.82,chance+0.12):chance)){
+  if(Math.random()<(clutch?Math.min(.72,chance+.08):chance)){
    a.high={id:choice.t.id,name:choice.t.team,team:choice.t.team};
    a.highBid=nextAmount;
-   a.deadline=Math.max(a.deadline,Date.now()+Math.min(a.timer*1000,3500));
+   a.deadline=Math.max(a.deadline,Date.now()+Math.min(a.timer*1000,3000));
    log(r,choice.t.team+' bids ₹'+nextAmount.toFixed(2)+' Cr for '+player.name);
    setTimeout(()=>aiBid(r),900);
   }
