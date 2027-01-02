@@ -342,8 +342,8 @@ function renderAuctionVisual(p){
  }
  const el=$('playerStats');if(!el)return;renderCareerStats(p,p?.stats||null);
  if(p&&!p.stats&&!(p.status==='Uncapped'&&String(p.country||'').toLowerCase()==='india')){
-  const playerName=name;
-  loadWikipediaTestStats(p).then(stats=>{if(!stats||box.dataset.playerName!==playerName)return;p.stats=stats;renderCareerStats(p,stats)});
+  const playerName=name;el.innerHTML='<div class="player-stats-note loading">Loading Test career stats…</div>';
+  loadWikipediaTestStats(p).then(stats=>{if(box.dataset.playerName!==playerName)return;if(stats){p.stats=stats;renderCareerStats(p,stats)}else renderCareerStats(p,null)});
  }
 }
 
