@@ -349,6 +349,18 @@ input,select,textarea{font-size:16px;}
 #auction .team-logo-hero{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:12px;filter:drop-shadow(0 5px 12px #0008)}
 #auction .avatar .portrait-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:30px;color:#d9e9df;font-weight:950;letter-spacing:1px}
 
+
+/* Reduce the live auction header height; player card begins directly below the title */
+.auction-live-header{padding:4px 2px 7px!important;margin-bottom:0!important;min-height:0!important;border-bottom:1px solid #ffffff12!important}
+.auction-live-header .logo{font-size:22px!important;line-height:1.15}
+.auction-live-header .tag{font-size:8px!important;letter-spacing:1.2px!important;margin-top:2px}
+body:has(#auction:not(.hidden)) .auction-live-header .tag{display:none!important}
+#auction .mp-auction-grid{margin-top:5px!important}
+.auction-stats-search{padding:10px 13px 2px}
+.auction-stats-search.hidden{display:none!important}
+.auction-stats-search input{display:block;width:100%;min-width:0;border:1px solid #454545;border-radius:11px;background:#242424;color:#f4f4f4;padding:12px 13px;font-size:13px;outline:none}
+.auction-stats-search input:focus{border-color:#b58b43;box-shadow:0 0 0 2px #b58b4328}
+@media(max-width:460px){.auction-live-header{padding:2px 1px 5px!important}.auction-live-header .logo{font-size:20px!important}.auction-stats-search{padding:8px 9px 1px}.auction-stats-search input{padding:11px;font-size:12px}}
 </style><style>/* Reference-inspired mobile live auction */
 .auction-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:8px 2px 12px}
 .lot-pill{font-size:10px;letter-spacing:1px;color:#aeb8c5;border:1px solid #273039;border-radius:20px;padding:7px 10px;background:#0a1014}
@@ -402,7 +414,7 @@ body:has(.auction-dock:not(.hidden)){padding-bottom:calc(78px + env(safe-area-in
 @media(max-width:520px){.wrap{padding:8px 9px 90px!important}#game .grid>section,#auction .grid>section{padding:11px;border-radius:20px}#game .progress,#auction .progress{margin:-11px -11px 11px}#game .auction-stage,#auction .auction-stage{grid-template-columns:102px minmax(0,1fr);gap:10px}#game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{width:102px;height:168px;min-height:168px}.player-stat b{font-size:12px}.auction-toolbar{padding:7px 1px 10px}.tool-btn{width:33px;height:33px;min-width:33px}}
 @media(min-width:700px){#game .auction-stage,#auction .auction-stage{grid-template-columns:145px minmax(0,1fr)}#game .avatar,#auction .avatar,#game .avatar.stats-card,#auction .avatar.stats-card{width:145px;height:210px;min-height:210px}}</style></head>
 <body><div class="wrap">
-<header class="bar"><div><div class="logo">🏏 TEST <b>AUCTION</b></div><div class="tag">MULTIPLAYER ROOM · LIVE TEST CRICKET AUCTION</div></div><div class="bar-right"><span class="chip">MULTIPLAYER</span><a class="secondary mode-link" href="/">↔ MODES</a><a class="secondary mode-link" href="/ai">🤖 PLAY VS AI</a><button type="button" class="secondary" id="soundToggle">🔊 SOUND ON</button></div></header>
+<header class="bar auction-live-header"><div><div class="logo">🏏 TEST <b>AUCTION</b></div><div class="tag">MULTIPLAYER ROOM · LIVE TEST CRICKET AUCTION</div></div></header>
 <section id="home" class="panel setup">
 <h1>Create or Join Room</h1><div class="muted">Play the same premium auction interface with friends in real time.</div>
 <div class="mp-field"><label>Your name</label><input id="playerName" maxlength="24" placeholder="Enter your name"></div>
@@ -467,9 +479,10 @@ body:has(.auction-dock:not(.hidden)){padding-bottom:calc(78px + env(safe-area-in
    <button type="button" class="auction-stats-tab active" data-stats-tab="upcoming">◷ Up <span id="statsUpcomingCount">0</span></button>
    <button type="button" class="auction-stats-tab" data-stats-tab="sold">☑ Sold <span id="statsSoldCount">0</span></button>
    <button type="button" class="auction-stats-tab" data-stats-tab="unsold">⊗ Un <span id="statsUnsoldCount">0</span></button>
-   <button type="button" class="auction-stats-tab" data-stats-tab="top">🏆 Top <span id="statsTopCount">0</span></button>
+   <button type="button" class="auction-stats-tab" data-stats-tab="search">⌕ Search</button>
   </div>
-  <div id="auctionStatsNote" class="auction-stats-note">Upcoming players will be chosen randomly from each set during the auction.</div>
+  <div id="auctionStatsNote" class="auction-stats-note">Upcoming players currently remaining in the auction pool.</div>
+  <div id="auctionStatsSearchBox" class="auction-stats-search hidden"><input id="auctionStatsSearchInput" type="search" placeholder="Search player name, role, country or status…" autocomplete="off" aria-label="Search all auction players"></div>
   <div id="auctionStatsList" class="auction-stats-list"></div>
  </section>
 </div>
@@ -495,7 +508,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function msg(t){$('message').textContent=t||'';$('roomMessage').textContent=t||''}
 function ack(ev,d){return new Promise(resolve=>{let done=false,timer;const finish=r=>{if(done)return;done=true;clearTimeout(timer);socket.off('connect',send);resolve(r||{ok:false,error:'No response'})};const send=()=>{if(done)return;socket.emit(ev,d,finish)};timer=setTimeout(()=>finish({ok:false,error:'Server connection timed out. Please try again.'}),12000);if(socket.connected)send();else socket.once('connect',send)})}
 function fillTeams(el,val=''){el.innerHTML='<option value="">Choose a team</option>'+TEAMS.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');el.value=val}
-fillTeams($('homeTeam'));fillTeams($('team'));$('playerName').value=localStorage.taPlayerName||'';$('homeTeam').value=localStorage.taTeam||'';syncSoundButtons();$('soundToggle').onclick=toggleSound;$('soundToggleSettings').onclick=toggleSound;document.addEventListener('pointerdown',unlockAudio,{once:true});
+fillTeams($('homeTeam'));fillTeams($('team'));$('playerName').value=localStorage.taPlayerName||'';$('homeTeam').value=localStorage.taTeam||'';syncSoundButtons();$('soundToggleSettings').onclick=toggleSound;document.addEventListener('pointerdown',unlockAudio,{once:true});
 if(urlRoom){
   $('home').querySelector('h1').textContent='Join Auction Room';
   $('inviteNote').classList.remove('hidden');
@@ -664,17 +677,36 @@ function auctionStatsSnapshot(){
  const sold=(a.teams||[]).flatMap(t=>(t.squad||[]).map(p=>({...p,statsTeam:t.team,statsPrice:Number(p.price||0)})));
  const unsold=a.unsoldPlayers||[];
  const top=sold.slice().sort((x,y)=>(y.statsPrice||0)-(x.statsPrice||0)).slice(0,10);
- return {upcoming,sold,unsold,top};
+ const soldById=new Map(sold.map(p=>[String(p.id),p]));
+ const unsoldById=new Map(unsold.map(p=>[String(p.id),p]));
+ const upcomingIds=new Set(upcoming.map(p=>String(p.id)));
+ const currentId=a.player?.id??a.current?.id;
+ const all=TEST_PLAYER_POOL.map(p=>{
+  const bought=soldById.get(String(p.id)),missed=unsoldById.get(String(p.id));
+  let viewStatus='Upcoming',statsTeam='',statsPrice=Number(p.base||0);
+  if(bought){viewStatus='Sold';statsTeam=bought.statsTeam;statsPrice=bought.statsPrice}
+  else if(missed){viewStatus='Unsold';statsPrice=Number(missed.base??p.base??0)}
+  else if(String(p.id)===String(currentId)){viewStatus='Current lot'}
+  else if(!upcomingIds.has(String(p.id))&&a.status==='complete'){viewStatus='Completed'}
+  return {...p,statsViewStatus:viewStatus,statsTeam,statsPrice};
+ });
+ return {upcoming,sold,unsold,top,all};
 }
 function statsEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function statsMoney(v){return '₹'+Number(v||0).toFixed(2)+' Cr'}
 function statsRoleClass(role){return String(role||'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')}
 function statsPlayerRow(p,kind){
  const name=statsEsc(p.name),badge=statsEsc(((p.status||'')+' '+(p.role||'Player')).trim()),overseas=String(p.country||'').toLowerCase()!=='india';
- const amount=kind==='sold'||kind==='top'?(p.statsPrice??p.price??0):(p.base??0);
- const label=kind==='sold'?'Sold':kind==='top'?'Top pick':kind==='unsold'?'Unsold':'Base';
- const extra=(kind==='sold'||kind==='top')&&p.statsTeam?'<span class="auction-stats-badge team">'+statsEsc(p.statsTeam)+'</span>':'';
+ const amount=kind==='sold'||kind==='top'||kind==='search'?(p.statsPrice??p.price??p.base??0):(p.base??0);
+ const label=kind==='sold'?'Sold':kind==='top'?'Top pick':kind==='unsold'?'Unsold':kind==='search'?(p.statsViewStatus||'Player'):'Base';
+ const extra=(kind==='sold'||kind==='top'||(kind==='search'&&p.statsTeam))&&p.statsTeam?'<span class="auction-stats-badge team">'+statsEsc(p.statsTeam)+'</span>':'';
  return '<div class="auction-stats-player"><div class="auction-stats-player-main"><strong class="auction-stats-player-name">'+name+'</strong><div class="auction-stats-badges"><span class="auction-stats-badge role-'+statsRoleClass(p.role)+'">'+badge+'</span>'+(overseas?'<span class="auction-stats-badge os">◎ OS</span>':'')+extra+'</div></div><div class="auction-stats-player-price"><strong>'+statsMoney(amount)+'</strong><small>'+label+'</small></div></div>';
+}
+function renderStatsSearch(){
+ const query=$('auctionStatsSearchInput').value.trim().toLowerCase();
+ const all=auctionStatsSnapshot().all;
+ const matches=query?all.filter(p=>[p.name,p.role,p.country,p.status,p.statsViewStatus,p.statsTeam].some(v=>String(v||'').toLowerCase().includes(query))):[];
+ $('auctionStatsList').innerHTML=query?(matches.length?matches.slice(0,120).map(p=>statsPlayerRow(p,'search')).join(''):'<div class="auction-stats-empty">No players found. Try another name or filter.</div>'):'<div class="auction-stats-empty">Search across all players by name, role, country or status.</div>';
 }
 function renderAuctionStats(tab=activeAuctionStatsTab){
  activeAuctionStatsTab=tab;
@@ -682,17 +714,21 @@ function renderAuctionStats(tab=activeAuctionStatsTab){
  $('statsUpcomingCount').textContent=data.upcoming.length;
  $('statsSoldCount').textContent=data.sold.length;
  $('statsUnsoldCount').textContent=data.unsold.length;
- $('statsTopCount').textContent=data.top.length;
  document.querySelectorAll('[data-stats-tab]').forEach(b=>b.classList.toggle('active',b.dataset.statsTab===tab));
- const notes={upcoming:'Upcoming players will be chosen randomly from each set during the auction.',sold:'Players successfully purchased by teams.',unsold:'Players who completed their lot without a winning bid.',top:'The 10 most expensive players purchased in this auction.'};
- $('auctionStatsNote').textContent=notes[tab]||notes.upcoming;
+ const searchMode=tab==='search';
+ $('auctionStatsSearchBox').classList.toggle('hidden',!searchMode);
+ $('auctionStatsNote').classList.toggle('hidden',searchMode);
+ const notes={upcoming:'Upcoming players currently remaining in the auction pool.',sold:'Players successfully purchased by teams.',unsold:'Players who completed their lot without a winning bid.',search:'Search all players in this auction pool.'};
+ if(!searchMode)$('auctionStatsNote').textContent=notes[tab]||notes.upcoming;
  const list=$('auctionStatsList');
  if(tab==='upcoming'){
   list.innerHTML=data.upcoming.length?data.upcoming.map(p=>statsPlayerRow(p,'upcoming')).join(''):'<div class="auction-stats-empty">No upcoming players.</div>';
- }else{
-  const arr=tab==='sold'?data.sold:tab==='unsold'?data.unsold:data.top;
-  list.innerHTML=arr.length?arr.slice().reverse().map(p=>statsPlayerRow(p,tab)).join(''):'<div class="auction-stats-empty">'+(tab==='sold'?'No players sold yet.':tab==='unsold'?'No unsold players yet.':'Top picks will appear after players are sold.')+'</div>';
-  if(tab==='top')list.innerHTML=arr.length?arr.map(p=>statsPlayerRow(p,'top')).join(''):'<div class="auction-stats-empty">Top picks will appear after players are sold.</div>';
+ }else if(tab==='sold'||tab==='unsold'){
+  const arr=tab==='sold'?data.sold:data.unsold;
+  list.innerHTML=arr.length?arr.slice().reverse().map(p=>statsPlayerRow(p,tab)).join(''):'<div class="auction-stats-empty">'+(tab==='sold'?'No players sold yet.':'No players have gone unsold yet.')+'</div>';
+ }else if(searchMode){
+  renderStatsSearch();
+  $('auctionStatsSearchInput').focus({preventScroll:true});
  }
 }
 function openAuctionStats(){renderAuctionStats('upcoming');$('auctionStatsModal').classList.remove('hidden');document.body.style.overflow='hidden'}
@@ -700,6 +736,7 @@ function closeAuctionStats(){ $('auctionStatsModal').classList.add('hidden');doc
 $('openAuctionStats').onclick=openAuctionStats;
 document.querySelectorAll('[data-close-auction-stats]').forEach(x=>x.addEventListener('click',closeAuctionStats));
 document.querySelectorAll('[data-stats-tab]').forEach(x=>x.addEventListener('click',()=>renderAuctionStats(x.dataset.statsTab)));
+$('auctionStatsSearchInput').addEventListener('input',renderStatsSearch);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auctionStatsModal').classList.contains('hidden'))closeAuctionStats()});
 
 function renderAuction(a){if(!a)return;lastAuction=a;isPaused=a.status==='paused';$('timerSetting').value=String(a.timer||10);$('timerSetting').disabled=!(room&&String(room.hostId)===String(playerId));$('auctionStatePill').textContent=a.status.toUpperCase();$('lot').textContent='LOT '+(a.status==='complete'?a.total:Math.min(a.lot,a.total))+' / '+a.total;$('progress').style.width=(a.total?(a.status==='complete'?100:Math.min(100,(a.lot-1)/a.total*100)):100)+'%';let p=a.player;$('lotPlayerName').textContent=p?.name||(a.status==='complete'?'Auction complete':'Auction ended');$('role').textContent=p?p.role+' · '+p.country+' · '+p.status.toUpperCase():'TEST CRICKET AUCTION';$('meta').textContent=p?p.role+' · '+p.country:'All lots completed';renderAuctionVisual(p,a.leader);$('price').textContent=p?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('base').textContent=p?'Base price ₹'+Number(p.base).toFixed(2)+' Cr · '+p.status:'Auction complete';$('highBidder').textContent=a.leader?a.leader.team:'No bids';updateLeaderBadge(a.leader?.team||'');$('currentBid').textContent=a.leader?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('nextBid').textContent=p?'₹'+Number(a.nextBid??p.base).toFixed(2)+' Cr':'—';$('timerDisplay').textContent=a.status==='paused'?'PAUSED':a.status==='complete'?'DONE':a.seconds+'s';$('bidNow').disabled=a.status!=='live'||a.leader?.id===playerId||passedLot===a.lot;$('passNow').disabled=a.status!=='live'||passedLot===a.lot;$('pauseBtn').disabled=!(room?.hostId===playerId);$('endBtn').disabled=!(room?.hostId===playerId);
