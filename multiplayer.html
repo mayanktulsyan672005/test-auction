@@ -533,7 +533,11 @@ if(urlRoom){
   }
 }
 function enter(r){playerId=r.playerId;roomCode=r.code;hasEnteredRoom=true;joiningInvite=false;viewingLobby=false;localStorage.taPlayerId=playerId;localStorage.taRoomCode=roomCode;$('home').classList.add('hidden');$('room').classList.remove('hidden');render(r.room);history.replaceState({},'',location.pathname+'?room='+roomCode)}
-socket.on('room:update',render);socket.on('room:kicked',()=>{alert('Host removed you from the room.');localStorage.removeItem('taPlayerId');localStorage.removeItem('taRoomCode');location.href=location.pathname});
+let lastRoomSyncSnapshot='';
+function renderRoomUpdate(r){if(!r||r.code!==roomCode)return;const snapshot=JSON.stringify(r);if(snapshot===lastRoomSyncSnapshot)return;lastRoomSyncSnapshot=snapshot;render(r)}
+socket.on('room:update',renderRoomUpdate);
+socket.on('room:update',r=>{if(r?.code===roomCode)lastRoomSyncSnapshot=JSON.stringify(r)});
+setInterval(()=>{if(!hasEnteredRoom||!roomCode||!playerId||!socket.connected)return;socket.emit('room:sync',{},result=>{if(result?.ok&&result.room)renderRoomUpdate(result.room)})},1200);socket.on('room:kicked',()=>{alert('Host removed you from the room.');localStorage.removeItem('taPlayerId');localStorage.removeItem('taRoomCode');location.href=location.pathname});
 socket.on('connect',async()=>{if(!hasEnteredRoom||joiningInvite&&urlRoom!==localStorage.taRoomCode)return;if(roomCode&&playerId){const name=localStorage.taPlayerName||'Player',team=localStorage.taTeam||'';if(team){const r=await ack('room:join',{code:roomCode,playerId,playerName:name,team});if(r.ok){$('home').classList.add('hidden');$('room').classList.remove('hidden');render(r.room)}}}});
 
 const auctionPhotoCache={};
