@@ -283,6 +283,40 @@ input,select,textarea{font-size:16px;}
 .settings-overview-item small{display:block;color:#84919b;font-size:8px;letter-spacing:.7px}.settings-overview-item strong{display:block;color:#f2f5f7;font-size:13px;margin-top:5px}
 #auctionDock{display:none!important}.wrap{padding-bottom:18px!important}
 @media(max-width:520px){.auction-main-tabs .section-tab{min-height:44px;font-size:9px}.squad-team-accordion>summary{padding:11px 10px;gap:8px}.squad-team-title strong{font-size:12px}.squad-team-metrics b{font-size:9px}.squad-player-info strong{font-size:11px}.settings-overview-item strong{font-size:11px}}
+
+/* Reference layout: heading > player auction card > controls > combined activity */
+#auction .mp-auction-grid{margin-top:0!important}
+#auction .auction-toolbar{margin:9px 0 7px!important}
+#auction .auction-main-tabs{margin-top:8px!important}
+#auction .activity-panel{padding:12px!important;display:flex;flex-direction:column;min-height:0}
+#auction .activity-head{margin-bottom:9px!important}
+#auction .activity-head h2{font-size:13px!important;letter-spacing:1px}
+#auction .activity-stream{height:min(44vh,460px);min-height:185px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:4px 2px 10px;scroll-behavior:smooth}
+#auction .activity-event{display:flex;align-items:flex-start;gap:9px;padding:7px 4px;border-bottom:1px solid #ffffff0b;color:#c8d2dc;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#auction .activity-event .activity-icon{width:20px;flex:0 0 20px;text-align:center;font-size:14px;font-weight:900}
+#auction .activity-event.join .activity-icon,#auction .activity-event.ready .activity-icon{color:#00d99a}
+#auction .activity-event.bid .activity-icon,#auction .activity-event.sold .activity-icon{color:#ffc44f}
+#auction .activity-event.pause .activity-icon,#auction .activity-event.timer .activity-icon{color:#c38aff}
+#auction .activity-event.unsold .activity-icon{color:#ff8795}
+#auction .activity-event.start .activity-icon{color:#00d99a}
+#auction .activity-event .activity-text{min-width:0;flex:1}
+#auction .activity-chat-message{padding:9px 11px;margin:2px 0;border-radius:11px;background:#20252b;border:1px solid #343a40;overflow-wrap:anywhere}
+#auction .activity-chat-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10px;color:#8d9aa6;margin-bottom:4px}
+#auction .activity-chat-author{font-weight:900;color:#f0c35b}
+#auction .activity-chat-team{color:#9babb8}
+#auction .activity-chat-text{font-size:12px;line-height:1.4;color:#f2f4f6;white-space:pre-wrap}
+#auction .activity-compose{margin:9px 0 0!important;padding-top:9px;border-top:1px solid #2a333b;position:sticky;bottom:0;background:linear-gradient(180deg,#111c2d,#111c2d)}
+#auction .activity-compose input{background:#101820!important;border-radius:12px!important}
+#auction .activity-compose button{width:45px;min-width:45px;padding:8px!important;border-radius:12px!important;background:#00bf83!important;color:#041b12!important;font-size:17px!important}
+#auction .chat-layout{display:block!important}
+@media(max-width:520px){
+ #auction .activity-panel{padding:10px!important}
+ #auction .activity-stream{height:42vh;min-height:170px}
+ #auction .activity-event{font-size:11px;padding:6px 2px}
+ #auction .activity-chat-message{padding:8px 9px}
+ #auction .activity-compose button{width:42px;min-width:42px}
+}
+
 </style><style>/* Reference-inspired mobile live auction */
 .auction-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:8px 2px 12px}
 .lot-pill{font-size:10px;letter-spacing:1px;color:#aeb8c5;border:1px solid #273039;border-radius:20px;padding:7px 10px;background:#0a1014}
@@ -363,13 +397,13 @@ body:has(.auction-dock:not(.hidden)){padding-bottom:calc(78px + env(safe-area-in
 <div class="mp-notice">Host can kick participants. If the host disconnects, the auction keeps running and the same host can reconnect.</div></section></div></div>
 <button id="returnAuction" class="secondary hidden">↩ Return to Live Auction</button>
 <main id="auction" class="hidden">
-<div class="auction-toolbar"><span class="lot-pill" id="lot">LOT 1 / 500</span><div class="auction-toolbar-actions"><button class="tool-btn" id="pauseBtn" title="Pause / Resume" disabled>Ⅱ</button><button class="tool-btn danger" id="endBtn" title="End auction" disabled>×</button><button class="tool-btn" title="Squads" onclick="showSection('playersPage',document.querySelector('.auction-main-tabs [data-tab=playersPage]'))">♧</button><button class="tool-btn gold" title="Settings" onclick="showSection('settingsPage',document.querySelector('.auction-main-tabs [data-tab=settingsPage]'))">⚙</button><button class="tool-btn" id="copyInviteLive" title="Copy invite">↗</button><button class="tool-btn" id="homeBtn" title="Room lobby">⌂</button></div><span id="auctionStatePill" class="hidden">LIVE</span><span id="roomCodeLive" class="hidden"></span><span id="liveParticipants" class="hidden"></span></div>
 <div class="grid mp-auction-grid">
 <section class="panel">
 <div class="progress"><span id="progress"></span></div><div class="auction-stage"><div class="avatar" id="avatar">🏏</div><div class="player-info"><div class="eyebrow" id="role">BATTER · INDIA</div><div class="pname" id="lotPlayerName">Waiting for first player</div><div class="player-stats" id="playerStats"></div><div class="pmeta" id="meta">Test Cricket Auction</div><div class="price" id="price">—</div><div class="base" id="base">Base price</div></div></div>
 <div id="lotResult" class="lot-result" aria-live="assertive"></div><div class="bidstrip"><div class="current-bid-block"><small>CURRENT BID</small><strong id="currentBid">—</strong><small class="next-line">Next bid · <span id="nextBid">—</span></small></div><div class="leader-chip"><span class="leader-crest" id="leaderMark">--</span><div><small>LEADING TEAM</small><strong id="highBidder">No bids</strong></div></div><div class="timer-ring"><strong id="timerDisplay">10s</strong><small>SEC</small></div></div><div class="auction-summarybar"><div><span>SQUAD</span><b id="arenaSquad">0/25</b></div><div><span>OS</span><b id="arenaOs">0/8</b></div><div><span>PURSE</span><b id="arenaPurse">₹0 / ₹0 Cr</b></div></div><div class="controls"><button class="secondary" id="passNow">▷ PASS</button><button id="bidNow">PLACE BID</button><button class="auction-stats-trigger" type="button" id="openAuctionStats" title="Auction Stats" aria-label="Open auction stats">⋮</button></div>
 <div class="tiny" style="margin-top:10px">Capped players come first, then uncapped players. Each category is shuffled randomly. Bid increments follow the player base-price rules.</div></section>
 </div>
+<div class="auction-toolbar"><span class="lot-pill" id="lot">LOT 1 / 500</span><div class="auction-toolbar-actions"><button class="tool-btn" id="pauseBtn" title="Pause / Resume" disabled>Ⅱ</button><button class="tool-btn danger" id="endBtn" title="End auction" disabled>×</button><button class="tool-btn" title="Squads" onclick="showSection('playersPage',document.querySelector('.auction-main-tabs [data-tab=playersPage]'))">♧</button><button class="tool-btn gold" title="Settings" onclick="showSection('settingsPage',document.querySelector('.auction-main-tabs [data-tab=settingsPage]'))">⚙</button><button class="tool-btn" id="copyInviteLive" title="Copy invite">↗</button><button class="tool-btn" id="homeBtn" title="Room lobby">⌂</button></div><span id="auctionStatePill" class="hidden">LIVE</span><span id="roomCodeLive" class="hidden"></span><span id="liveParticipants" class="hidden"></span></div>
 <nav class="section-tabs auction-main-tabs" aria-label="Auction sections">
 <button class="section-tab active" data-tab="chatPage" onclick="showSection('chatPage',this)"><span class="tab-symbol">◉</span><span>ACTIVITY</span></button>
 <button class="section-tab" data-tab="playersPage" onclick="showSection('playersPage',this)"><span class="tab-symbol">▣</span><span>SQUADS</span></button>
@@ -377,7 +411,12 @@ body:has(.auction-dock:not(.hidden)){padding-bottom:calc(78px + env(safe-area-in
 </nav>
 <div id="playersPage" class="tab-page"><section class="panel squad-directory"><div class="head"><h2>ALL TEAM SQUADS</h2><span class="pill">Expand a team to view its full squad</span></div><div class="teams" id="teams"></div></section></div>
 <div id="playerPoolPage" class="tab-page hidden"><section class="panel"><div class="head"><h2>🏏 PLAYER POOL</h2><span class="pill" id="poolCount">500 players</span></div><div class="settings" style="margin-top:12px"><input id="playerSearch" type="search" placeholder="Search player name..." style="min-width:190px;flex:1"><select id="filter"><option value="All">All roles</option><option>Batter</option><option>Wicketkeeper</option><option>All-rounder</option><option>Fast bowler</option><option>Spinner</option></select><select id="statusFilter"><option value="All">Capped &amp; uncapped</option><option value="Capped">Test-capped</option><option value="Uncapped">Uncapped</option></select><select id="poolViewFilter"><option value="remaining">Remaining players</option><option value="unsold">Unsold players</option></select><span class="pill" id="remaining">500 remaining</span></div><div class="roster" id="poolPreview" style="margin-top:8px;max-height:420px"></div></section></div>
-<section id="chatPage" class="tab-page active"><div class="chat-layout"><section class="panel"><div class="head"><h2>◉ ACTIVITY FEED</h2><span class="pill">Live room events</span></div><div class="feed" id="liveFeed" style="height:360px"></div></section><section class="panel live-chat"><div class="head"><h2>💬 LIVE CHAT</h2><span class="pill" id="chatCount">ROOM CHAT</span></div><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="tiny">Messages from auction participants will appear here.</div></div><form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="250" autocomplete="off" placeholder="Message everyone in the room..." aria-label="Chat message"><button type="submit" id="chatSend">SEND ➤</button></form><div class="tiny chat-hint">Be respectful. Messages are visible to everyone in this room.</div></section></div></section>
+<section id="chatPage" class="tab-page active">
+<section class="panel activity-panel">
+ <div class="head activity-head"><div><h2>◉ ACTIVITY</h2><div class="tiny">Room events, bids and live messages in one feed</div></div><span class="pill" id="chatCount">LIVE</span></div>
+ <div class="activity-stream" id="activityStream" aria-live="polite"><div class="tiny">Room activity and chat will appear here.</div></div>
+ <form id="chatForm" class="chat-compose activity-compose"><input id="chatInput" maxlength="250" autocomplete="off" placeholder="Send a message to everyone..." aria-label="Chat message"><button type="submit" id="chatSend" aria-label="Send message">➤</button></form>
+</section></section>
 <div id="settingsPage" class="tab-page hidden"><section class="panel settings-panel"><div class="head"><h2>⚙️ AUCTION SETTINGS</h2><span class="pill">Host controls</span></div>
 <div class="settings-overview"><div class="settings-overview-item"><small>CURRENT TEAM PURSE</small><strong id="settingsPurseValue">₹100 Cr</strong></div><div class="settings-overview-item"><small>SQUAD LIMIT</small><strong id="settingsSquadValue">25 players</strong></div><div class="settings-overview-item"><small>AI TEAMS</small><strong id="settingsAiValue">ON</strong></div></div>
 <div class="settings settings-live-rules">
@@ -525,7 +564,7 @@ function showSection(id,button){
  document.querySelectorAll('.tab-page').forEach(x=>x.classList.toggle('active',x.id===id));
  document.querySelectorAll('.auction-main-tabs .section-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
 }
-function render(r){room=r;if(!r)return;const me=r.players.find(p=>String(p.id)===String(playerId)),host=String(r.hostId)===String(playerId)||!!me?.host;$('roomCode').textContent=r.code;$('roomName').textContent=r.name;$('status').textContent=r.status.toUpperCase();$('count').textContent=r.players.length+'/10';$('poolSizePill').textContent='POOL '+(r.auction?.total||r.poolSize||300)+' PLAYERS';$('hostState').textContent=r.hostConnected?'Host connected':'Host disconnected · room remains active';$('roomCodeLive').textContent=r.code;$('liveParticipants').textContent=r.players.length+'/10 PLAYERS';
+function render(r){room=r;if(!r)return;renderActivityStream(r.activity||[],chatHistory);const me=r.players.find(p=>String(p.id)===String(playerId)),host=String(r.hostId)===String(playerId)||!!me?.host;$('roomCode').textContent=r.code;$('roomName').textContent=r.name;$('status').textContent=r.status.toUpperCase();$('count').textContent=r.players.length+'/10';$('poolSizePill').textContent='POOL '+(r.auction?.total||r.poolSize||300)+' PLAYERS';$('hostState').textContent=r.hostConnected?'Host connected':'Host disconnected · room remains active';$('roomCodeLive').textContent=r.code;$('liveParticipants').textContent=r.players.length+'/10 PLAYERS';
 $('aiControl').classList.toggle('hidden',!host);$('auctionSetup').classList.toggle('hidden',!host||r.status!=='lobby');$('start').classList.toggle('hidden',r.status!=='lobby');$('start').disabled=!host;$('end').classList.toggle('hidden',!host);$('aiTeams').value=String(r.aiTeams);$('lobbyTimerSetting').value=String(r.auction?.timer||r.timer||10);$('lobbyTimerSetting').disabled=!host||r.status!=='lobby';$('timerSetting').value=String(r.auction?.timer||r.timer||10);$('settingsNavButton').classList.toggle('hidden',!host);$('settingsPage').classList.toggle('hidden',!host);$('hostAuctionControls').classList.toggle('hidden',!host);$('pauseBtn').disabled=!host;$('endBtn').disabled=!host;$('timerSetting').disabled=!host||r.status!=='auction';const settingsTeam=r.auction?.teams?.[0];const initialPurse=settingsTeam?settingsTeam.purse+settingsTeam.squad.reduce((v,p)=>v+(+p.price||0),0):Number($('purseSetting').value||100);$('settingsPurseValue').textContent='₹'+Number(initialPurse).toFixed(0)+' Cr';$('settingsSquadValue').textContent=(settingsTeam?.limit||Number($('squadSizeSetting').value||25))+' players';$('settingsAiValue').textContent=r.auction?(r.auction.teams.some(t=>t.ai)?'ON':'OFF'):(r.aiTeams?'ON':'OFF');$('livePurseSetting').value=String(initialPurse);$('liveSquadSetting').value=String(settingsTeam?.limit||Number($('squadSizeSetting').value||25));$('applyAuctionRules').disabled=!host||!r.auction||!['live','paused'].includes(r.auction.status);$('pauseSettings').textContent=r.auction?.status==='paused'?'▶ Resume Auction':'Ⅱ Pause Auction';
 $('players').innerHTML=r.players.map(p=>'<div class="player"><div><b>'+esc(p.name)+'</b> '+(p.host?'<span class="pill">HOST</span>':'')+'<div class="muted">'+esc(p.team)+' · '+(p.connected?'<span style="color:var(--green)">Online</span>':'Offline')+' · '+(p.ready?'Ready':'Not ready')+'</div></div>'+(host&&!p.host?'<button class="danger" data-kick="'+p.id+'">Kick</button>':'')+'</div>').join('');
 document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{const x=await ack('host:kick',b.dataset.kick);if(!x.ok)msg(x.error)});const taken=r.players.filter(p=>p.id!==playerId).map(p=>p.team);fillTeams($('team'),me?.team||'');[...$('team').options].forEach(o=>{if(o.value&&taken.includes(o.value))o.disabled=true});$('ready').textContent=me?.ready?'Not Ready':"I'm Ready";$('team').disabled=r.status!=='lobby';$('saveTeam').disabled=r.status!=='lobby';
@@ -597,10 +636,45 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auctionStatsMod
 
 function renderAuction(a){if(!a)return;lastAuction=a;isPaused=a.status==='paused';$('timerSetting').value=String(a.timer||10);$('timerSetting').disabled=!(room&&String(room.hostId)===String(playerId));$('auctionStatePill').textContent=a.status.toUpperCase();$('lot').textContent='LOT '+(a.status==='complete'?a.total:Math.min(a.lot,a.total))+' / '+a.total;$('progress').style.width=(a.total?(a.status==='complete'?100:Math.min(100,(a.lot-1)/a.total*100)):100)+'%';let p=a.player;$('lotPlayerName').textContent=p?.name||(a.status==='complete'?'Auction complete':'Auction ended');$('role').textContent=p?p.role+' · '+p.country+' · '+p.status.toUpperCase():'TEST CRICKET AUCTION';$('meta').textContent=p?p.role+' · '+p.country:'All lots completed';renderAuctionVisual(p);$('price').textContent=p?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('base').textContent=p?'Base price ₹'+Number(p.base).toFixed(2)+' Cr · '+p.status:'Auction complete';$('highBidder').textContent=a.leader?a.leader.team:'No bids';updateLeaderBadge(a.leader?.team||'');$('currentBid').textContent=a.leader?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('nextBid').textContent=p?'₹'+Number(a.nextBid??p.base).toFixed(2)+' Cr':'—';$('timerDisplay').textContent=a.status==='paused'?'PAUSED':a.status==='complete'?'DONE':a.seconds+'s';$('bidNow').disabled=a.status!=='live'||a.leader?.id===playerId||passedLot===a.lot;$('passNow').disabled=a.status!=='live'||passedLot===a.lot;$('pauseBtn').disabled=!(room?.hostId===playerId);$('endBtn').disabled=!(room?.hostId===playerId);
 if(a.lastResult){$('lotResult').classList.add('show');$('lotResult').classList.toggle('unsold',!a.lastResult.sold);$('lotResult').textContent=a.lastResult.sold?'SOLD · '+a.lastResult.team+' · ₹'+Number(a.lastResult.amount).toFixed(2)+' Cr':'UNSOLD'}else if(a.status==='complete'){$('lotResult').classList.add('show');$('lotResult').classList.remove('unsold');$('lotResult').textContent='🏆 AUCTION COMPLETE'}else{$('lotResult').classList.remove('show','unsold');$('lotResult').textContent=''}
-const mine=(a.teams||[]).find(t=>String(t.id)===String(playerId));if(mine){$('arenaSquad').textContent=mine.squad.length+'/'+mine.limit;$('arenaOs').textContent=mine.squad.filter(p=>p.country!=='India').length+'/8';const spent=mine.squad.reduce((v,p)=>v+(+p.price||0),0);$('arenaPurse').textContent='₹'+Number(mine.purse).toFixed(2)+' / ₹'+Number(mine.purse+spent).toFixed(0)+' Cr'}renderTeamCards(a);renderPool();$('liveFeed').innerHTML=(a.feed||[]).slice().reverse().map(x=>'<div>'+esc(x)+'</div>').join('');if(!$('auctionStatsModal').classList.contains('hidden'))renderAuctionStats(activeAuctionStatsTab)}
-function renderChat(messages){const box=$('chatMessages');if(!box)return;box.innerHTML=(messages||[]).map(m=>'<div class="chat-message"><div class="chat-meta"><span class="chat-author">'+esc(m.name)+'</span><span>'+esc(m.team||'')+'</span><span>'+esc(m.time||'')+'</span></div><div>'+esc(m.text)+'</div></div>').join('')||'<div class="tiny">No messages yet. Start the conversation!</div>';box.scrollTop=box.scrollHeight;$('chatCount').textContent=(messages||[]).length+' MESSAGES'}
+const mine=(a.teams||[]).find(t=>String(t.id)===String(playerId));if(mine){$('arenaSquad').textContent=mine.squad.length+'/'+mine.limit;$('arenaOs').textContent=mine.squad.filter(p=>p.country!=='India').length+'/8';const spent=mine.squad.reduce((v,p)=>v+(+p.price||0),0);$('arenaPurse').textContent='₹'+Number(mine.purse).toFixed(2)+' / ₹'+Number(mine.purse+spent).toFixed(0)+' Cr'}renderTeamCards(a);renderPool();renderActivityStream(a.activity||a.feed||[],chatHistory);if(!$('auctionStatsModal').classList.contains('hidden'))renderAuctionStats(activeAuctionStatsTab)}
+let chatHistory=[];
+function renderActivityStream(activities=[],messages=chatHistory){
+ const box=$('activityStream');if(!box)return;
+ const items=[];
+ (activities||[]).forEach((entry,index)=>{
+  const text=typeof entry==='string'?entry:(entry?.text||entry?.message||'');
+  if(!text)return;
+  const lower=String(text).toLowerCase();
+  let icon='•',kind='event';
+  if(/joined the room|disconnected|connected/.test(lower)){icon='♧';kind='join'}
+  else if(/selected |ready/.test(lower)){icon='●';kind='ready'}
+  else if(/bid/.test(lower)){icon='↗';kind='bid'}
+  else if(/sold:/.test(lower)){icon='✓';kind='sold'}
+  else if(/unsold/.test(lower)){icon='×';kind='unsold'}
+  else if(/paused|resumed/.test(lower)){icon='Ⅱ';kind='pause'}
+  else if(/timer|settings|purse|squad limit/.test(lower)){icon='⚙';kind='timer'}
+  else if(/auction has started|auction started/.test(lower)){icon='▷';kind='start'}
+  const createdAt=typeof entry==='object'?(entry.createdAt||entry.timestamp||0):0;
+  items.push({createdAt,index,type:'event',html:'<div class="activity-event '+kind+'"><span class="activity-icon">'+icon+'</span><span class="activity-text">'+esc(text)+'</span></div>'});
+ });
+ (messages||[]).forEach((message,index)=>{
+  items.push({createdAt:message.createdAt||0,index,type:'chat',html:'<div class="activity-chat-message"><div class="activity-chat-meta"><span class="activity-chat-author">'+esc(message.name||'Player')+'</span><span class="activity-chat-team">'+esc(message.team||'')+'</span><span>'+esc(message.time||'')+'</span></div><div class="activity-chat-text">'+esc(message.text||'')+'</div></div>'});
+ });
+ items.sort((a,b)=>{
+  if(a.createdAt&&b.createdAt)return a.createdAt-b.createdAt;
+  if(a.createdAt&&!b.createdAt)return 1;
+  if(!a.createdAt&&b.createdAt)return -1;
+  return a.type===b.type?a.index-b.index:(a.type==='event'?-1:1);
+ });
+ const htmlContent=items.slice(-140).map(x=>x.html).join('');
+ box.innerHTML=htmlContent||'<div class="tiny">Room activity and messages will appear here. Say hello to get started.</div>';
+ box.scrollTop=box.scrollHeight;
+ $('chatCount').textContent=items.length+' UPDATES';
+}
+function renderChat(messages){chatHistory=Array.isArray(messages)?messages.slice(-100):[];renderActivityStream(lastAuction?.activity||lastAuction?.feed||room?.activity||[],chatHistory)}
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message)return;socket.emit('chat:send',message,result=>{if(!result?.ok)msg(result?.error||'Message could not be sent.');else input.value='';});});
-socket.on('chat:history',messages=>renderChat(messages));socket.on('chat:message',message=>{const wrap=$('chatMessages'),node=document.createElement('div');node.className='chat-message';node.innerHTML='<div class="chat-meta"><span class="chat-author"></span><span class="chat-team"></span><span class="chat-time"></span></div><div class="chat-text"></div>';node.querySelector('.chat-author').textContent=message.name;node.querySelector('.chat-team').textContent=message.team||'';node.querySelector('.chat-time').textContent=message.time||'';node.querySelector('.chat-text').textContent=message.text;const empty=wrap.querySelector('.tiny');if(empty)empty.remove();wrap.appendChild(node);while(wrap.children.length>100)wrap.removeChild(wrap.firstChild);wrap.scrollTop=wrap.scrollHeight;$('chatCount').textContent=wrap.querySelectorAll('.chat-message').length+' MESSAGES';});
+socket.on('chat:history',messages=>renderChat(messages));
+socket.on('chat:message',message=>{chatHistory.push(message);if(chatHistory.length>100)chatHistory.shift();renderActivityStream(lastAuction?.activity||lastAuction?.feed||room?.activity||[],chatHistory)});
 function copyInvite(){let link=location.origin+location.pathname+'?room='+roomCode;try{navigator.clipboard.writeText(link).then(()=>msg('Invite link copied!')).catch(()=>prompt('Copy invite link:',link))}catch{prompt('Copy invite link:',link)}}
 $('copyInvite').onclick=$('copyInviteLive').onclick=copyInvite;$('copyCode').onclick=()=>{try{navigator.clipboard.writeText(roomCode).then(()=>msg('Room code copied!')).catch(()=>prompt('Copy room code:',roomCode))}catch{prompt('Copy room code:',roomCode)}};
 $('showJoin').onclick=()=>{const opening=$('joinBox').classList.contains('hidden');$('joinBox').classList.toggle('hidden');$('poolSizeField').classList.toggle('hidden',opening)};
