@@ -71,7 +71,39 @@ function shuffleCappedByRole(players){const sections=[['Wicketkeeper'],['Batter'
 function nextLot(r){let a=r.auction;if(!a||a.status!=='live')return;a.lastResult=null;if(a.idx>=a.pool.length){a.status='complete';publish(r);io.to(r.code).emit('auction:complete');return;}a.current=a.pool[a.idx];a.high=null;a.highBid=a.current.base;a.deadline=Date.now()+a.timer*1000;log(r,'LOT '+(a.idx+1)+': '+a.current.name+' ('+a.current.role+', '+a.current.country+') · Base ₹'+a.current.base+' Cr');stopTimer(a);a.interval=setInterval(()=>tick(r),200);if(a.aiTeams)setTimeout(()=>aiBid(r),900);publish(r);}
 function step(p,b){return p.status==='Uncapped'?.10:(b>=5?.25:.20)}
 function canBuy(t,p){return t.squad.length<t.limit&&(p.country==='India'||t.squad.filter(x=>x.country!=='India').length<8);}
-function aiBid(r){let a=r.auction;if(!a||a.status!=='live'||!a.current)return;const amount=a.high?a.highBid+step(a.current,a.highBid):a.current.base;let opts=a.teams.filter(t=>t.ai&&a.high?.id!==t.id).filter(t=>canBuy(t,a.current)&&t.purse>=amount);if(!opts.length)return;const role=a.current.role==='Fast bowler'||a.current.role==='Spinner'?'Bowler':a.current.role;const t=opts.map(t=>({t,need:Math.max(0,({Batter:5,'Wicketkeeper':2,'All-rounder':3,Bowler:5}[role]||3)-t.squad.filter(p=>(p.role==='Fast bowler'||p.role==='Spinner'?'Bowler':p.role)===role).length)})).sort((x,y)=>y.need-x.need)[0];if(t&&t.need>0&&Math.random()<Math.min(.55,.12+t.need*.09)&&a.high?.id!==t.t.id){a.high={id:t.t.id,name:t.t.team,team:t.t.team};a.highBid=amount;a.deadline=Date.now()+a.timer*1000;log(r,t.t.team+' bids ₹'+amount.toFixed(2)+' Cr for '+a.current.name);setTimeout(()=>aiBid(r),900);}}
+function aiBid(r){
+ let a=r.auction;if(!a||a.status!=='live'||!a.current)return;
+ const player=a.current,amount=a.high?a.highBid+step(player,a.highBid):player.base;
+ const role=player.role==='Fast bowler'||player.role==='Spinner'?'Bowler':player.role;
+ const targets={Batter:5,'Wicketkeeper':2,'All-rounder':3,Bowler:5};
+ const opts=a.teams.filter(t=>t.ai&&a.high?.id!==t.id&&canBuy(t,player)&&t.purse>=amount).map(t=>{
+  const slotsLeft=Math.max(1,t.limit-t.squad.length);
+  const roleCount=t.squad.filter(p=>(p.role==='Fast bowler'||p.role==='Spinner'?'Bowler':p.role)===role).length;
+  const need=Math.max(0,(targets[role]||3)-roleCount);
+  const averageBudget=t.purse/slotsLeft;
+  // AI reserves enough money to fill the remaining squad and sets a firm value ceiling.
+  // High base-price players get a modest premium; role shortages increase willingness to pay.
+  const needFactor=need>=4?1.85:need===3?1.65:need===2?1.45:need===1?1.25:0;
+  const qualityFactor=Math.min(1.25,1+(Math.max(0,(+player.base||0)-0.5)*0.12));
+  const reserveForOthers=Math.max(0,slotsLeft-1)*averageBudget*0.72;
+  const spendable=Math.max(0,t.purse-reserveForOthers);
+  const valueCeiling=Math.min(spendable,Math.max(+player.base||0,averageBudget*needFactor*qualityFactor));
+  return {t,need,valueCeiling};
+ }).filter(x=>x.need>0&&amount<=x.valueCeiling)
+ .sort((x,y)=>(y.need-x.need)||(y.valueCeiling-x.valueCeiling));
+ if(!opts.length)return;
+ const choice=opts[0],remainingValue=Math.max(0,choice.valueCeiling-amount);
+ const bidRoom=Math.max(step(player,amount),choice.valueCeiling-(a.high?a.highBid:0));
+ // Bid more selectively as the price approaches the AI's own valuation.
+ const pricePressure=remainingValue/Math.max(0.01,choice.valueCeiling);
+ const chance=Math.min(0.72,0.18+choice.need*0.075+pricePressure*0.22);
+ if(Math.random()<chance){
+  a.high={id:choice.t.id,name:choice.t.team,team:choice.t.team};
+  a.highBid=amount;a.deadline=Date.now()+a.timer*1000;
+  log(r,choice.t.team+' bids ₹'+amount.toFixed(2)+' Cr for '+player.name);
+  setTimeout(()=>aiBid(r),900);
+ }
+}
 function leave(s){const c=s.data.roomCode;if(!c)return;const r=rooms.get(c);if(!r)return;const p=r.players.get(s.data.playerId);if(p&&p.socketId===s.id){p.connected=false;p.socketId=null;recordActivity(r,p.name+' disconnected');}s.leave(c);s.data.roomCode=null;if(r.hostId===s.data.playerId)r.hostSocket=null;publish(r);}
 io.on('connection',s=>{
 s.on('room:create',(d={},ack=()=>{})=>{if(!validTeam(d.team))return ack({ok:false,error:'Please select an IPL team'});let c=makeCode();while(rooms.has(c))c=makeCode();let id=crypto.randomUUID(),r={code:c,name:'Test Cricket Auction Room',hostId:id,hostSocket:s.id,aiTeams:d.aiTeams!==false,poolSize:[100,150,200,250,300,400,500].includes(+d.poolSize)?+d.poolSize:300,timer:[5,10,15,20].includes(+d.timer)?+d.timer:10,status:'lobby',players:new Map(),kickedPlayers:new Map(),chat:[],activity:[],auction:null};r.players.set(id,{id,name:String(d.playerName||'Host').slice(0,24),team:d.team,ready:false,connected:true,socketId:s.id});rooms.set(c,r);s.join(c);s.data.roomCode=c;s.data.playerId=id;recordActivity(r,String(d.playerName||'Host')+' created the room and joined');ack({ok:true,code:c,playerId:id,hostToken:id,room:clean(r)});publish(r);io.to(s.id).emit('chat:history',r.chat||[]);});
