@@ -317,6 +317,38 @@ input,select,textarea{font-size:16px;}
  #auction .activity-compose button{width:42px;min-width:42px}
 }
 
+
+/* GIF button and mobile-friendly animated GIF picker */
+#auction .gif-toggle{width:49px;min-width:49px;flex:0 0 49px;padding:8px 5px!important;border-radius:12px!important;background:#242b33!important;border:1px solid #3d4650!important;color:#e6ecf1!important;font-size:11px!important;font-weight:950!important}
+#auction .gif-picker{position:relative;margin:5px 0 9px;padding:10px;border:1px solid #39444e;border-radius:13px;background:#111a22;box-shadow:0 12px 28px #0006}
+#auction .gif-picker.hidden{display:none!important}
+#auction .gif-picker-head{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+#auction .gif-picker-head input{flex:1;min-width:0;padding:9px 10px;border-radius:9px}
+#auction .gif-picker-head button{width:34px;min-width:34px;padding:5px!important;background:#29323a!important;color:#e9eef2!important}
+#auction .gif-picker-status{font-size:10px;color:#97a5b1;padding:3px 2px 8px}
+#auction .gif-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:230px;overflow:auto;overscroll-behavior:contain}
+#auction .gif-option{border:1px solid #35414b!important;border-radius:9px!important;padding:0!important;overflow:hidden!important;background:#0d1319!important;min-width:0;min-height:78px;box-shadow:none!important}
+#auction .gif-option img{display:block;width:100%;height:88px;object-fit:cover}
+#auction .gif-option:focus-visible{outline:2px solid #00d69a;outline-offset:2px}
+#auction .activity-chat-gif{display:block;max-width:min(100%,340px);max-height:230px;width:auto;height:auto;object-fit:contain;border-radius:9px;margin-top:5px;background:#0c1116}
+#auction .activity-chat-gif-link{display:inline-block;color:#8bd6ff;font-size:10px;margin-top:4px}
+@media(max-width:520px){#auction .gif-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:205px}#auction .gif-option img{height:90px}#auction .gif-toggle{width:43px;min-width:43px;flex-basis:43px}}
+
+
+.team-logo-wrap{display:inline-grid;place-items:center;vertical-align:middle;flex:0 0 auto}
+.team-logo-image{width:32px;height:32px;object-fit:contain;display:block;filter:drop-shadow(0 1px 3px #0008)}
+.team-logo-fallback{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#263b32;border:1px solid #496351;color:#d2f6df;font-size:9px;font-weight:950}
+.squad-team-logo{width:37px;height:37px;object-fit:contain;display:block}
+.team-logo-small{width:22px;height:22px;object-fit:contain;display:block}
+.lobby-team-logo{display:inline-flex;vertical-align:middle;margin-right:5px}
+.squad-team-mark .team-logo-wrap{width:40px;height:40px}
+.squad-team-mark .team-logo-fallback{width:36px;height:36px}
+.leader-mini-logo{width:25px;height:25px;object-fit:contain;display:block}
+#auction .leader-crest{display:grid;place-items:center;overflow:hidden}
+#auction .avatar{display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#243e35,#111c1a 74%)!important;border-color:#35634c!important}
+#auction .team-logo-hero{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:12px;filter:drop-shadow(0 5px 12px #0008)}
+#auction .avatar .portrait-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:30px;color:#d9e9df;font-weight:950;letter-spacing:1px}
+
 </style><style>/* Reference-inspired mobile live auction */
 .auction-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:8px 2px 12px}
 .lot-pill{font-size:10px;letter-spacing:1px;color:#aeb8c5;border:1px solid #273039;border-radius:20px;padding:7px 10px;background:#0a1014}
@@ -415,7 +447,8 @@ body:has(.auction-dock:not(.hidden)){padding-bottom:calc(78px + env(safe-area-in
 <section class="panel activity-panel">
  <div class="head activity-head"><div><h2>◉ ACTIVITY</h2><div class="tiny">Room events, bids and live messages in one feed</div></div><span class="pill" id="chatCount">LIVE</span></div>
  <div class="activity-stream" id="activityStream" aria-live="polite"><div class="tiny">Room activity and chat will appear here.</div></div>
- <form id="chatForm" class="chat-compose activity-compose"><input id="chatInput" maxlength="250" autocomplete="off" placeholder="Send a message to everyone..." aria-label="Chat message"><button type="submit" id="chatSend" aria-label="Send message">➤</button></form>
+ <div id="gifPicker" class="gif-picker hidden" role="dialog" aria-label="Choose a GIF"><div class="gif-picker-head"><input id="gifSearch" type="search" placeholder="Search GIFs..." aria-label="Search GIFs"><button type="button" id="gifClose" aria-label="Close GIF picker">×</button></div><div id="gifPickerStatus" class="gif-picker-status">Trending GIFs</div><div id="gifPickerGrid" class="gif-picker-grid"></div></div>
+ <form id="chatForm" class="chat-compose activity-compose"><button type="button" id="gifToggle" class="gif-toggle" aria-label="Choose GIF">GIF</button><input id="chatInput" maxlength="250" autocomplete="off" placeholder="Send a message to everyone..." aria-label="Chat message"><button type="submit" id="chatSend" aria-label="Send message">➤</button></form>
 </section></section>
 <div id="settingsPage" class="tab-page hidden"><section class="panel settings-panel"><div class="head"><h2>⚙️ AUCTION SETTINGS</h2><span class="pill">Host controls</span></div>
 <div class="settings-overview"><div class="settings-overview-item"><small>CURRENT TEAM PURSE</small><strong id="settingsPurseValue">₹100 Cr</strong></div><div class="settings-overview-item"><small>SQUAD LIMIT</small><strong id="settingsSquadValue">25 players</strong></div><div class="settings-overview-item"><small>AI TEAMS</small><strong id="settingsAiValue">ON</strong></div></div>
@@ -546,19 +579,33 @@ function renderCareerStats(player,stats){
  }
 }
 
-function renderAuctionVisual(p){
- const box=$('avatar');if(!box)return;const name=p?.name||'';box.classList.remove('stats-card');box.dataset.playerName=name;box.innerHTML='<div class="portrait-fallback">🏏</div>';
- if(name){const show=src=>{if(!src||box.dataset.playerName!==name)return;auctionPhotoCache[name]=src;const im=document.createElement('img');im.className='portrait-img';im.alt=name;im.src=src;im.onerror=()=>{im.remove();box.innerHTML='<div class="portrait-fallback">🏏</div>'};box.innerHTML='';box.appendChild(im)};
-  if(auctionPhotoCache[name])show(auctionPhotoCache[name]);else fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name.replace(/\s+/g,'_'))).then(r=>r.ok?r.json():null).then(d=>show(d?.thumbnail?.source||d?.originalimage?.source)).catch(()=>{});
+function renderAuctionVisual(p,leader){
+ const box=$('avatar');if(!box)return;
+ box.classList.remove('stats-card');
+ const leaderTeam=leader?.team||leader?.name||'';
+ box.dataset.leaderTeam=leaderTeam;
+ box.innerHTML='';
+ const logoUrl=teamLogoUrl(leaderTeam);
+ if(logoUrl){
+  const image=document.createElement('img');image.className='team-logo-hero';image.alt=leaderTeam+' highest bidder';image.src=logoUrl;
+  image.onerror=()=>{if(box.dataset.leaderTeam!==leaderTeam)return;box.innerHTML='<div class="portrait-fallback">'+esc(teamCode(leaderTeam))+'</div>'};
+  box.appendChild(image);
+ }else{
+  box.innerHTML='<div class="portrait-fallback">'+(p?'🏏':'🏆')+'</div>';
  }
  const el=$('playerStats');if(!el)return;renderCareerStats(p,p?.stats||null);
  if(p&&!p.stats&&!(p.status==='Uncapped'&&String(p.country||'').toLowerCase()==='india')){
-  const playerName=name;el.innerHTML='<div class="player-stats-note loading">Loading Test career stats…</div>';
-  loadWikipediaTestStats(p).then(stats=>{if(box.dataset.playerName!==playerName)return;if(stats){p.stats=stats;renderCareerStats(p,stats)}else renderCareerStats(p,null)});
+  const playerName=p.name;el.innerHTML='<div class="player-stats-note loading">Loading Test career stats…</div>';
+  loadWikipediaTestStats(p).then(stats=>{if(!stats||box.dataset.leaderTeam!==leaderTeam||$('lotPlayerName').textContent!==playerName)return;p.stats=stats;renderCareerStats(p,stats)});
  }
 }
 
-function updateLeaderBadge(label){const el=$('leaderMark');if(!el)return;const w=String(label||'').replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/).filter(Boolean);el.textContent=w.length>1?(w[0][0]+w[1][0]).toUpperCase():(w[0]||'--').slice(0,3).toUpperCase()}
+function updateLeaderBadge(label){
+ const el=$('leaderMark');if(!el)return;
+ const url=teamLogoUrl(label);
+ if(url){el.innerHTML=teamLogoHtml(label,'leader-mini-logo');}
+ else{const w=String(label||'').replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/).filter(Boolean);el.textContent=w.length>1?(w[0][0]+w[1][0]).toUpperCase():(w[0]||'--').slice(0,3).toUpperCase();}
+}
 function showSection(id,button){
  if(id==='settingsPage'&&(!room||!(String(room.hostId)===String(playerId)||room.players?.some(p=>String(p.id)===String(playerId)&&p.host))))return;
  document.querySelectorAll('.tab-page').forEach(x=>x.classList.toggle('active',x.id===id));
@@ -566,10 +613,31 @@ function showSection(id,button){
 }
 function render(r){room=r;if(!r)return;renderActivityStream(r.activity||[],chatHistory);const me=r.players.find(p=>String(p.id)===String(playerId)),host=String(r.hostId)===String(playerId)||!!me?.host;$('roomCode').textContent=r.code;$('roomName').textContent=r.name;$('status').textContent=r.status.toUpperCase();$('count').textContent=r.players.length+'/10';$('poolSizePill').textContent='POOL '+(r.auction?.total||r.poolSize||300)+' PLAYERS';$('hostState').textContent=r.hostConnected?'Host connected':'Host disconnected · room remains active';$('roomCodeLive').textContent=r.code;$('liveParticipants').textContent=r.players.length+'/10 PLAYERS';
 $('aiControl').classList.toggle('hidden',!host);$('auctionSetup').classList.toggle('hidden',!host||r.status!=='lobby');$('start').classList.toggle('hidden',r.status!=='lobby');$('start').disabled=!host;$('end').classList.toggle('hidden',!host);$('aiTeams').value=String(r.aiTeams);$('lobbyTimerSetting').value=String(r.auction?.timer||r.timer||10);$('lobbyTimerSetting').disabled=!host||r.status!=='lobby';$('timerSetting').value=String(r.auction?.timer||r.timer||10);$('settingsNavButton').classList.toggle('hidden',!host);$('settingsPage').classList.toggle('hidden',!host);$('hostAuctionControls').classList.toggle('hidden',!host);$('pauseBtn').disabled=!host;$('endBtn').disabled=!host;$('timerSetting').disabled=!host||r.status!=='auction';const settingsTeam=r.auction?.teams?.[0];const initialPurse=settingsTeam?settingsTeam.purse+settingsTeam.squad.reduce((v,p)=>v+(+p.price||0),0):Number($('purseSetting').value||100);$('settingsPurseValue').textContent='₹'+Number(initialPurse).toFixed(0)+' Cr';$('settingsSquadValue').textContent=(settingsTeam?.limit||Number($('squadSizeSetting').value||25))+' players';$('settingsAiValue').textContent=r.auction?(r.auction.teams.some(t=>t.ai)?'ON':'OFF'):(r.aiTeams?'ON':'OFF');$('livePurseSetting').value=String(initialPurse);$('liveSquadSetting').value=String(settingsTeam?.limit||Number($('squadSizeSetting').value||25));$('applyAuctionRules').disabled=!host||!r.auction||!['live','paused'].includes(r.auction.status);$('pauseSettings').textContent=r.auction?.status==='paused'?'▶ Resume Auction':'Ⅱ Pause Auction';
-$('players').innerHTML=r.players.map(p=>'<div class="player"><div><b>'+esc(p.name)+'</b> '+(p.host?'<span class="pill">HOST</span>':'')+'<div class="muted">'+esc(p.team)+' · '+(p.connected?'<span style="color:var(--green)">Online</span>':'Offline')+' · '+(p.ready?'Ready':'Not ready')+'</div></div>'+(host&&!p.host?'<button class="danger" data-kick="'+p.id+'">Kick</button>':'')+'</div>').join('');
+$('players').innerHTML=r.players.map(p=>'<div class="player"><div><b>'+esc(p.name)+'</b> '+(p.host?'<span class="pill">HOST</span>':'')+'<div class="muted"><span class="lobby-team-logo">'+teamLogoHtml(p.team,'team-logo-small')+'</span>'+esc(p.team)+' · '+(p.connected?'<span style="color:var(--green)">Online</span>':'Offline')+' · '+(p.ready?'Ready':'Not ready')+'</div></div>'+(host&&!p.host?'<button class="danger" data-kick="'+p.id+'">Kick</button>':'')+'</div>').join('');
 document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{const x=await ack('host:kick',b.dataset.kick);if(!x.ok)msg(x.error)});const taken=r.players.filter(p=>p.id!==playerId).map(p=>p.team);fillTeams($('team'),me?.team||'');[...$('team').options].forEach(o=>{if(o.value&&taken.includes(o.value))o.disabled=true});$('ready').textContent=me?.ready?'Not Ready':"I'm Ready";$('team').disabled=r.status!=='lobby';$('saveTeam').disabled=r.status!=='lobby';
 if(r.auction){renderAuction(r.auction);$('returnAuction').classList.toggle('hidden',!viewingLobby);$('lobbyPanel').classList.toggle('hidden',!viewingLobby);$('auction').classList.toggle('hidden',viewingLobby)}else{$('returnAuction').classList.add('hidden');$('lobbyPanel').classList.remove('hidden');$('auction').classList.add('hidden')}
 $('auctionEnd').classList.toggle('hidden',r.status!=='ended')}
+
+const IPL_TEAM_LOGOS={
+ 'Chennai Super Kings':'https://documents.iplt20.com/ipl/CSK/logos/Logooutline/CSKoutline.png',
+ 'Mumbai Indians':'https://documents.iplt20.com/ipl/MI/Logos/Logooutline/MIoutline.png',
+ 'Royal Challengers Bengaluru':'https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png',
+ 'Royal Challengers Bangalore':'https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png',
+ 'Kolkata Knight Riders':'https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png',
+ 'Sunrisers Hyderabad':'https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png',
+ 'Rajasthan Royals':'https://documents.iplt20.com/ipl/RR/Logos/Logooutline/RRoutline.png',
+ 'Delhi Capitals':'https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png',
+ 'Punjab Kings':'https://documents.iplt20.com/ipl/PBKS/Logos/Logooutline/PBKSoutline.png',
+ 'Gujarat Titans':'https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png',
+ 'Lucknow Super Giants':'https://documents.iplt20.com/ipl/LSG/Logos/Logooutline/LSGoutline.png'
+};
+function teamLogoUrl(team){return IPL_TEAM_LOGOS[String(team||'').trim()]||null}
+function teamLogoHtml(team,cls='team-logo-image'){
+ const code=teamCode(team),url=teamLogoUrl(team);
+ if(!url)return '<span class="team-logo-fallback">'+esc(code)+'</span>';
+ return '<span class="team-logo-wrap"><img class="'+cls+'" src="'+url+'" alt="'+esc(team)+' logo" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><span class="team-logo-fallback" style="display:none">'+esc(code)+'</span></span>';
+}
+
 function teamCode(t){return ({'Chennai Super Kings':'CSK','Mumbai Indians':'MI','Royal Challengers Bengaluru':'RCB','Kolkata Knight Riders':'KKR','Sunrisers Hyderabad':'SRH','Rajasthan Royals':'RR','Delhi Capitals':'DC','Punjab Kings':'PBKS','Gujarat Titans':'GT','Lucknow Super Giants':'LSG'})[t]||'AI'}
 function selectedTeam(){let ts=lastAuction?.teams||[];return ts.find(t=>String(t.id)===$('squadTeamView').value)||ts.find(t=>t.id===playerId)||ts[0]}
 function renderSquads(){let ts=lastAuction?.teams||[],sel=$('squadTeamView'),prev=sel.value;sel.innerHTML=ts.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.team)+(t.ai?' · AI':'')+'</option>').join('');sel.value=ts.some(t=>String(t.id)===prev)?prev:(ts.some(t=>t.id===playerId)?String(playerId):(ts[0]?String(ts[0].id):''));let t=selectedTeam();if(!t)return;$('squadCount').textContent=t.squad.length+' / '+t.limit+' players';let spent=t.squad.reduce((v,p)=>v+(+p.price||0),0);$('squadSpend').textContent='Spent ₹'+spent.toFixed(2)+' Cr';$('roster').innerHTML=t.squad.map((p,i)=>'<div class="playerrow"><span><b>'+(i+1)+'. '+esc(p.name)+'</b><br><span class="muted">'+esc(p.role)+'</span></span><span>₹'+Number(p.price).toFixed(2)+' Cr</span></div>').join('')||'<div class="tiny">No purchases yet.</div>'}
@@ -580,7 +648,7 @@ function renderTeamCards(a){
  const card=t=>{
   const squad=t.squad||[],spent=squad.reduce((v,p)=>v+(+p.price||0),0),overseas=squad.filter(p=>p.country!=='India').length,opened=openIds.has(String(t.id));
   const roster=squad.map((p,i)=>'<div class="squad-player-row"><span class="squad-player-number">'+(i+1)+'</span><span class="squad-player-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.role||'Player')+' · '+esc(p.country||'')+'</small></span><span class="squad-player-price">₹'+Number(p.price||0).toFixed(2)+' Cr</span></div>').join('');
-  return '<details class="squad-team-accordion" data-team-id="'+esc(t.id)+'" '+(opened?'open':'')+'><summary><span class="squad-team-mark">'+teamCode(t.team)+'</span><span class="squad-team-title"><strong>'+esc(t.team)+(t.ai?' · AI':'')+'</strong><small>'+(t.id===playerId?'YOUR TEAM':'TEAM SQUAD')+' · '+squad.length+' / '+t.limit+' PLAYERS</small></span><span class="squad-team-count">'+squad.length+'/'+t.limit+'</span><span class="squad-team-arrow">⌄</span></summary><div class="squad-team-body"><div class="squad-team-metrics"><div><small>OVERSEAS</small><b>'+overseas+'/8</b></div><div><small>PURSE LEFT</small><b>₹'+Number(t.purse).toFixed(2)+' Cr</b></div><div><small>SPENT</small><b>₹'+spent.toFixed(2)+' Cr</b></div></div>'+(roster||'<div class="squad-empty">No players in this squad yet.</div>')+'</div></details>';
+  return '<details class="squad-team-accordion" data-team-id="'+esc(t.id)+'" '+(opened?'open':'')+'><summary><span class="squad-team-mark">'+teamLogoHtml(t.team,'squad-team-logo')+'</span><span class="squad-team-title"><strong>'+esc(t.team)+(t.ai?' · AI':'')+'</strong><small>'+(t.id===playerId?'YOUR TEAM':'TEAM SQUAD')+' · '+squad.length+' / '+t.limit+' PLAYERS</small></span><span class="squad-team-count">'+squad.length+'/'+t.limit+'</span><span class="squad-team-arrow">⌄</span></summary><div class="squad-team-body"><div class="squad-team-metrics"><div><small>OVERSEAS</small><b>'+overseas+'/8</b></div><div><small>PURSE LEFT</small><b>₹'+Number(t.purse).toFixed(2)+' Cr</b></div><div><small>SPENT</small><b>₹'+spent.toFixed(2)+' Cr</b></div></div>'+(roster||'<div class="squad-empty">No players in this squad yet.</div>')+'</div></details>';
  };
  root.innerHTML=ts.map(card).join('');
  root.dataset.initialized='1';
@@ -634,7 +702,7 @@ document.querySelectorAll('[data-close-auction-stats]').forEach(x=>x.addEventLis
 document.querySelectorAll('[data-stats-tab]').forEach(x=>x.addEventListener('click',()=>renderAuctionStats(x.dataset.statsTab)));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auctionStatsModal').classList.contains('hidden'))closeAuctionStats()});
 
-function renderAuction(a){if(!a)return;lastAuction=a;isPaused=a.status==='paused';$('timerSetting').value=String(a.timer||10);$('timerSetting').disabled=!(room&&String(room.hostId)===String(playerId));$('auctionStatePill').textContent=a.status.toUpperCase();$('lot').textContent='LOT '+(a.status==='complete'?a.total:Math.min(a.lot,a.total))+' / '+a.total;$('progress').style.width=(a.total?(a.status==='complete'?100:Math.min(100,(a.lot-1)/a.total*100)):100)+'%';let p=a.player;$('lotPlayerName').textContent=p?.name||(a.status==='complete'?'Auction complete':'Auction ended');$('role').textContent=p?p.role+' · '+p.country+' · '+p.status.toUpperCase():'TEST CRICKET AUCTION';$('meta').textContent=p?p.role+' · '+p.country:'All lots completed';renderAuctionVisual(p);$('price').textContent=p?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('base').textContent=p?'Base price ₹'+Number(p.base).toFixed(2)+' Cr · '+p.status:'Auction complete';$('highBidder').textContent=a.leader?a.leader.team:'No bids';updateLeaderBadge(a.leader?.team||'');$('currentBid').textContent=a.leader?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('nextBid').textContent=p?'₹'+Number(a.nextBid??p.base).toFixed(2)+' Cr':'—';$('timerDisplay').textContent=a.status==='paused'?'PAUSED':a.status==='complete'?'DONE':a.seconds+'s';$('bidNow').disabled=a.status!=='live'||a.leader?.id===playerId||passedLot===a.lot;$('passNow').disabled=a.status!=='live'||passedLot===a.lot;$('pauseBtn').disabled=!(room?.hostId===playerId);$('endBtn').disabled=!(room?.hostId===playerId);
+function renderAuction(a){if(!a)return;lastAuction=a;isPaused=a.status==='paused';$('timerSetting').value=String(a.timer||10);$('timerSetting').disabled=!(room&&String(room.hostId)===String(playerId));$('auctionStatePill').textContent=a.status.toUpperCase();$('lot').textContent='LOT '+(a.status==='complete'?a.total:Math.min(a.lot,a.total))+' / '+a.total;$('progress').style.width=(a.total?(a.status==='complete'?100:Math.min(100,(a.lot-1)/a.total*100)):100)+'%';let p=a.player;$('lotPlayerName').textContent=p?.name||(a.status==='complete'?'Auction complete':'Auction ended');$('role').textContent=p?p.role+' · '+p.country+' · '+p.status.toUpperCase():'TEST CRICKET AUCTION';$('meta').textContent=p?p.role+' · '+p.country:'All lots completed';renderAuctionVisual(p,a.leader);$('price').textContent=p?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('base').textContent=p?'Base price ₹'+Number(p.base).toFixed(2)+' Cr · '+p.status:'Auction complete';$('highBidder').textContent=a.leader?a.leader.team:'No bids';updateLeaderBadge(a.leader?.team||'');$('currentBid').textContent=a.leader?'₹'+Number(a.bid).toFixed(2)+' Cr':'—';$('nextBid').textContent=p?'₹'+Number(a.nextBid??p.base).toFixed(2)+' Cr':'—';$('timerDisplay').textContent=a.status==='paused'?'PAUSED':a.status==='complete'?'DONE':a.seconds+'s';$('bidNow').disabled=a.status!=='live'||a.leader?.id===playerId||passedLot===a.lot;$('passNow').disabled=a.status!=='live'||passedLot===a.lot;$('pauseBtn').disabled=!(room?.hostId===playerId);$('endBtn').disabled=!(room?.hostId===playerId);
 if(a.lastResult){$('lotResult').classList.add('show');$('lotResult').classList.toggle('unsold',!a.lastResult.sold);$('lotResult').textContent=a.lastResult.sold?'SOLD · '+a.lastResult.team+' · ₹'+Number(a.lastResult.amount).toFixed(2)+' Cr':'UNSOLD'}else if(a.status==='complete'){$('lotResult').classList.add('show');$('lotResult').classList.remove('unsold');$('lotResult').textContent='🏆 AUCTION COMPLETE'}else{$('lotResult').classList.remove('show','unsold');$('lotResult').textContent=''}
 const mine=(a.teams||[]).find(t=>String(t.id)===String(playerId));if(mine){$('arenaSquad').textContent=mine.squad.length+'/'+mine.limit;$('arenaOs').textContent=mine.squad.filter(p=>p.country!=='India').length+'/8';const spent=mine.squad.reduce((v,p)=>v+(+p.price||0),0);$('arenaPurse').textContent='₹'+Number(mine.purse).toFixed(2)+' / ₹'+Number(mine.purse+spent).toFixed(0)+' Cr'}renderTeamCards(a);renderPool();renderActivityStream(a.activity||a.feed||[],chatHistory);if(!$('auctionStatsModal').classList.contains('hidden'))renderAuctionStats(activeAuctionStatsTab)}
 let chatHistory=[];
@@ -658,7 +726,7 @@ function renderActivityStream(activities=[],messages=chatHistory){
   items.push({createdAt,index,type:'event',html:'<div class="activity-event '+kind+'"><span class="activity-icon">'+icon+'</span><span class="activity-text">'+esc(text)+'</span></div>'});
  });
  (messages||[]).forEach((message,index)=>{
-  items.push({createdAt:message.createdAt||0,index,type:'chat',html:'<div class="activity-chat-message"><div class="activity-chat-meta"><span class="activity-chat-author">'+esc(message.name||'Player')+'</span><span class="activity-chat-team">'+esc(message.team||'')+'</span><span>'+esc(message.time||'')+'</span></div><div class="activity-chat-text">'+esc(message.text||'')+'</div></div>'});
+  const gif=message.type==='gif'&&/^https:\/\//i.test(String(message.url||''));const chatBody=gif?'<img class="activity-chat-gif" src="'+esc(message.url)+'" alt="'+esc(message.title||'GIF')+'" loading="lazy" referrerpolicy="no-referrer"><div class="activity-chat-text">'+esc(message.title||'GIF')+'</div>':'<div class="activity-chat-text">'+esc(message.text||'')+'</div>';items.push({createdAt:message.createdAt||0,index,type:'chat',html:'<div class="activity-chat-message"><div class="activity-chat-meta"><span class="activity-chat-author">'+esc(message.name||'Player')+'</span><span class="activity-chat-team">'+esc(message.team||'')+'</span><span>'+esc(message.time||'')+'</span></div>'+chatBody+'</div>'});
  });
  items.sort((a,b)=>{
   if(a.createdAt&&b.createdAt)return a.createdAt-b.createdAt;
@@ -675,6 +743,50 @@ function renderChat(messages){chatHistory=Array.isArray(messages)?messages.slice
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message)return;socket.emit('chat:send',message,result=>{if(!result?.ok)msg(result?.error||'Message could not be sent.');else input.value='';});});
 socket.on('chat:history',messages=>renderChat(messages));
 socket.on('chat:message',message=>{chatHistory.push(message);if(chatHistory.length>100)chatHistory.shift();renderActivityStream(lastAuction?.activity||lastAuction?.feed||room?.activity||[],chatHistory)});
+
+const GIF_API_BASE='https://gifsnap.com/api/v1';
+let gifRequestController=null,gifSearchTimer=null,gifPickerOpened=false;
+function closeGifPicker(){$('gifPicker').classList.add('hidden');gifPickerOpened=false}
+async function loadGifPicker(query=''){
+ const grid=$('gifPickerGrid'),status=$('gifPickerStatus');if(!grid||!status)return;
+ if(gifRequestController)gifRequestController.abort();gifRequestController=new AbortController();
+ status.textContent=query?'Searching GIFs…':'Loading trending GIFs…';grid.innerHTML='';
+ try{
+  const url=new URL(GIF_API_BASE+(query?'/gifs/search':'/gifs/trending'));
+  if(query)url.searchParams.set('q',query);
+  url.searchParams.set('page','1');url.searchParams.set('limit','18');
+  const response=await fetch(url,{signal:gifRequestController.signal,headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('GIF service returned '+response.status);
+  const result=await response.json(),gifs=Array.isArray(result.data)?result.data:[];
+  status.textContent=gifs.length?'Tap a GIF to send it to the room.':'No GIFs found. Try another search.';
+  gifs.forEach(gif=>{
+   if(!gif?.url||!/^https:\/\//i.test(gif.url))return;
+   const button=document.createElement('button');button.type='button';button.className='gif-option';button.title=gif.title||'Send GIF';
+   const image=document.createElement('img');image.loading='lazy';image.alt=gif.title||'GIF';image.src=gif.animated_preview?.url||gif.preview_url||gif.url;
+   image.onerror=()=>{if(image.src!==gif.url)image.src=gif.url;else button.remove()};
+   button.appendChild(image);
+   button.addEventListener('click',()=>sendRoomGif(gif));
+   grid.appendChild(button);
+  });
+  if(!grid.children.length&&gifs.length)status.textContent='GIF previews could not be loaded.';
+ }catch(error){
+  if(error.name==='AbortError')return;
+  status.textContent='GIFs could not be loaded right now. Please try again.';
+ }
+}
+function openGifPicker(){
+ const picker=$('gifPicker');picker.classList.toggle('hidden');gifPickerOpened=!picker.classList.contains('hidden');
+ if(gifPickerOpened){$('gifSearch').value='';loadGifPicker('');setTimeout(()=>$('gifSearch').focus(),30)}
+}
+function sendRoomGif(gif){
+ const payload={type:'gif',url:gif.url,title:String(gif.title||'GIF').slice(0,120),source:String(gif.source||'GifSnap').slice(0,120)};
+ socket.emit('chat:send',payload,result=>{if(!result?.ok)msg(result?.error||'GIF could not be sent.');else closeGifPicker()});
+}
+$('gifToggle').addEventListener('click',openGifPicker);
+$('gifClose').addEventListener('click',closeGifPicker);
+$('gifSearch').addEventListener('input',()=>{clearTimeout(gifSearchTimer);const q=$('gifSearch').value.trim();gifSearchTimer=setTimeout(()=>loadGifPicker(q),320)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gifPickerOpened)closeGifPicker()});
+
 function copyInvite(){let link=location.origin+location.pathname+'?room='+roomCode;try{navigator.clipboard.writeText(link).then(()=>msg('Invite link copied!')).catch(()=>prompt('Copy invite link:',link))}catch{prompt('Copy invite link:',link)}}
 $('copyInvite').onclick=$('copyInviteLive').onclick=copyInvite;$('copyCode').onclick=()=>{try{navigator.clipboard.writeText(roomCode).then(()=>msg('Room code copied!')).catch(()=>prompt('Copy room code:',roomCode))}catch{prompt('Copy room code:',roomCode)}};
 $('showJoin').onclick=()=>{const opening=$('joinBox').classList.contains('hidden');$('joinBox').classList.toggle('hidden');$('poolSizeField').classList.toggle('hidden',opening)};
