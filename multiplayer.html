@@ -272,4 +272,5 @@ $('playerName').onchange=()=>localStorage.taPlayerName=$('playerName').value.tri
 socket.on('auction:state',a=>{if(room){handleAuctionSounds(a);room.auction=a;renderAuction(a)}});socket.on('auction:tick',x=>{$('timerDisplay').textContent=x.seconds+'s';handleTimerBeep(x.seconds)});socket.on('auction:started',()=>{$('auction').classList.remove('hidden');$('lobbyPanel').classList.add('hidden')});socket.on('auction:complete',()=>{$('lotResult').classList.add('show');$('lotResult').textContent='AUCTION COMPLETE'});socket.on('auction:ended',()=>{$('auctionStatePill').textContent='ENDED';$('auctionEnd').classList.remove('hidden')});
 localStorage.removeItem('taRoomHistory');localStorage.removeItem('taCompletedAuctions');
 </script><!-- Recent-room and completed-auction history UI/storage removed. -->
+<!-- Multiplayer team selector patch -->
 </body></html>
